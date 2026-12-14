@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस - अमळनेर</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-down { animation: slideDown 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-sky-50/70 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Top SMS-Style Demo OTP Banner -->
+    <div id="otpSmsBanner" class="hidden fixed top-0 left-0 right-0 z-[90] p-3 animate-slide-down">
+        <div class="max-w-lg mx-auto bg-slate-900 text-white rounded-2xl shadow-2xl border border-sky-400/40 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+                <span class="text-2xl shrink-0">💬</span>
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold text-sky-300 uppercase tracking-wide">SMS संदेश • यश ट्रान्सपोर्टेशन</p>
+                    <p class="text-xs sm:text-sm font-medium mt-0.5 leading-snug">
+                        तुमचा बुकिंग OTP: <span id="demoOtpDisplay" class="font-extrabold text-amber-300 text-base tracking-widest px-1.5 py-0.5 bg-white/10 rounded">0000</span>
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="autoFillOtp()" class="shrink-0 bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition">
+                ⚡ OTP ऑटो-भरा
+            </button>
+        </div>
+    </div>
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-40 bg-gradient-to-r from-slate-900 via-blue-950 to-sky-900 text-white shadow-lg">
+        <div class="max-w-2xl mx-auto px-3.5 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-sky-400/20 border border-sky-300/30 flex items-center justify-center text-xl shrink-0 shadow-inner">
+                    🚚
+                </div>
+                <div class="min-w-0">
+                    <h1 id="headerBusinessName" class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">
+                        यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस
+                    </h1>
+                    <p class="text-[11px] text-sky-200 font-medium truncate mt-0.5">
+                        अमळनेर लोकल पार्सल व मालवाहतूक सेवा
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="soundToggleBtn" onclick="toggleSound()" title="आवाज चालू/बंद"
+                    class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-base transition active:scale-95">
+                    🔊
+                </button>
+                <button type="button" id="ownerHeaderBtn" onclick="openPinModal()"
+                    class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-300/30 text-sky-100 text-xs font-bold flex items-center gap-1 transition active:scale-95">
+                    🔒 मालक
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CUSTOMER VIEW -->
+    <main id="customerView" class="flex-1 w-full max-w-2xl mx-auto px-3.5 py-4 space-y-4">
+
+        <!-- Step 1: Vehicle Selection -->
+        <section class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-800 text-xs flex items-center justify-center font-extrabold">१</span>
+                    वाहन निवडा
+                </h2>
+                <span class="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full border border-sky-100">अमळनेर सेवा</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <!-- Bike -->
+                <button type="button" onclick="selectVehicle('bike')" id="card-bike"
+                    class="text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/70 transition-all flex flex-col justify-between gap-2 active:scale-[0.98]">
+                    <div class="flex items-start justify-between gap-1">
+                        <span class="text-2xl leading-none">🏍️</span>
+                        <span id="badge-bike" class="text-[11px] font-extrabold text-sky-900 bg-sky-100 px-2 py-0.5 rounded-md">₹30 पासून</span>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm">बाईक</h3>
+                        <p class="text-[10px] font-bold text-rose-700 mt-0.5 leading-snug">१ सीट • हेल्मेट सक्तीचे</p>
+                        <p class="text-[10px] text-slate-500">पार्सल २० किलो पर्यंत</p>
+                    </div>
+                </button>
+
+                <!-- Auto Rickshaw -->
+                <button type="button" onclick="selectVehicle('rickshaw')" id="card-rickshaw"
+                    class="text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-300 transition-all flex flex-col justify-between gap-2 active:scale-[0.98]">
+                    <div class="flex items-start justify-between gap-1">
+                        <span class="text-2xl leading-none">🛺</span>
+                        <span id="badge-rickshaw" class="text-[11px] font-extrabold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">₹50 पासून</span>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm">ऑटो रिक्षा</h3>
+                        <p class="text-[10px] font-bold text-indigo-700 mt-0.5 leading-snug">कमाल ३ प्रवासी सीट</p>
+                        <p class="text-[10px] text-slate-500">१५० किलो पर्यंत</p>
+                    </div>
+                </button>
+
+                <!-- Ape Tempo -->
+                <button type="button" onclick="selectVehicle('ape')" id="card-ape"
+                    class="text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-300 transition-all flex flex-col justify-between gap-2 active:scale-[0.98]">
+                    <div class="flex items-start justify-between gap-1">
+                        <span class="text-2xl leading-none">🚐</span>
+                        <span id="badge-ape" class="text-[11px] font-extrabold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">₹120 पासून</span>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm">अ‍ॅपे टेम्पो</h3>
+                        <p class="text-[10px] font-bold text-amber-800 mt-0.5 leading-snug">मंजूर (RTO) वजन मर्यादा</p>
+                        <p class="text-[10px] text-slate-500">ओव्हरलोडिंगला मनाई</p>
+                    </div>
+                </button>
+
+                <!-- Chhota Hathi -->
+                <button type="button" onclick="selectVehicle('tempo')" id="card-tempo"
+                    class="text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-300 transition-all flex flex-col justify-between gap-2 active:scale-[0.98]">
+                    <div class="flex items-start justify-between gap-1">
+                        <span class="text-2xl leading-none">🚚</span>
+                        <span id="badge-tempo" class="text-[11px] font-extrabold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">₹200 पासून</span>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm">छोटा हत्ती</h3>
+                        <p class="text-[10px] font-bold text-amber-800 mt-0.5 leading-snug">मंजूर (RTO) वजन मर्यादा</p>
+                        <p class="text-[10px] text-slate-500">ओव्हरलोडिंगला मनाई</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Dynamic Vehicle Rule Banner -->
+            <div id="vehicleRuleBanner" class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900 leading-relaxed flex items-start gap-2 transition-all">
+                <span class="text-base leading-none shrink-0">⚠️</span>
+                <span id="vehicleRuleText">बाईक नियम: फक्त १ प्रवासी सीट व हेल्मेट सक्तीचे | पार्सल २० किलो पर्यंत</span>
+            </div>
+        </section>
+
+        <!-- Step 2: Pickup, Drop & Distance -->
+        <section class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 space-y-3.5">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-800 text-xs flex items-center justify-center font-extrabold">२</span>
+                पत्ता आणि अंतर
+            </h2>
+
+            <!-- Quick Amalner Location Chips -->
+            <div>
+                <p class="text-[11px] font-bold text-slate-500 mb-1.5">अमळनेर प्रमुख ठिकाणे (पिकअप/ड्रॉपसाठी टॅप करा):</p>
+                <div class="flex flex-wrap gap-1.5" id="locationChips"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="pickupInput" class="block text-xs font-bold text-slate-700 mb-1">📍 पिकअप पत्ता (कुठून घ्यायचे) *</label>
+                    <input type="text" id="pickupInput" onfocus="activeAddressField='pickupInput'" placeholder="उदा. गांधी चौक, अमळनेर"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+                </div>
+                <div>
+                    <label for="dropInput" class="block text-xs font-bold text-slate-700 mb-1">🏁 ड्रॉप पत्ता (कुठे पोहोचवायचे) *</label>
+                    <input type="text" id="dropInput" onfocus="activeAddressField='dropInput'" placeholder="उदा. रेल्वे स्टेशन, अमळनेर"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+                </div>
+            </div>
+
+            <!-- Google Maps Distance Check Button -->
+            <button type="button" onclick="openGoogleMaps()"
+                class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-extrabold flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                🗺️ Google Maps वर अंतर तपासा
+            </button>
+
+            <!-- Distance Slider & Live Fare -->
+            <div class="p-3.5 rounded-xl bg-gradient-to-br from-slate-900 to-blue-950 text-white space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="distanceSlider" class="text-xs font-bold text-sky-200">अंदाजे अंतर (किमी):</label>
+                    <div class="flex items-center gap-1.5">
+                        <input type="number" id="distanceInput" min="1" max="50" value="3" oninput="syncDistance(this.value)"
+                            class="w-16 px-2 py-1 rounded-lg bg-white/15 border border-white/25 text-center font-extrabold text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                        <span class="text-xs font-bold text-sky-200">किमी</span>
+                    </div>
+                </div>
+                <input type="range" id="distanceSlider" min="1" max="50" value="3" oninput="syncDistance(this.value)"
+                    class="w-full accent-sky-400 cursor-pointer h-2 bg-white/20 rounded-lg">
+                <div class="flex items-center justify-between pt-2 border-t border-white/15">
+                    <div>
+                        <p class="text-[11px] text-sky-200 font-medium">अंदाजे वाहन भाडे</p>
+                        <p id="fareBreakdown" class="text-[11px] text-slate-300">पहिले ३ किमी: ₹30</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="liveFareDisplay" class="text-2xl font-extrabold text-amber-300">₹30</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clear Fare Notice -->
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-950 leading-relaxed">
+                ⚠️ टीप: हे फक्त वाहन भाडे आहे; हमाली (लोडिंग/अनलोडिंग) आणि १५ मिनिटांवरील वेटिंग चार्ज वेगळा राहील. अंतिम भाडे प्रत्यक्ष किलोमीटरनुसार ठरेल.
+            </div>
+        </section>
+
+        <!-- Step 3: Details & Payment -->
+        <section class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 space-y-3.5">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-800 text-xs flex items-center justify-center font-extrabold">३</span>
+                संपर्क व पेमेंट माहिती
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="itemTypeSelect" class="block text-xs font-bold text-slate-700 mb-1">📦 वस्तू / सेवेचा प्रकार</label>
+                    <select id="itemTypeSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <option value="पार्सल">📦 पार्सल</option>
+                        <option value="किराणा/औषधे">🛒 किराणा / औषधे</option>
+                        <option value="घरगुती सामान">🏠 घरगुती सामान</option>
+                        <option value="प्रवासी">🧑 प्रवासी</option>
+                        <option value="व्यावसायिक माल">🏢 व्यावसायिक माल</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="customerName" class="block text-xs font-bold text-slate-700 mb-1">👤 तुमचे नाव *</label>
+                    <input type="text" id="customerName" placeholder="पूर्ण नाव टाका"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                    <label for="customerMobile" class="block text-xs font-bold text-slate-700 mb-1">📱 तुमचा मोबाईल नंबर *</label>
+                    <input type="tel" id="customerMobile" maxlength="10" placeholder="१० अंकी मोबाईल नंबर"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                    <label for="receiverMobile" class="block text-xs font-bold text-slate-700 mb-1">📞 घेणाऱ्याचा मोबाईल (ऐच्छिक)</label>
+                    <input type="tel" id="receiverMobile" maxlength="10" placeholder="पार्सल घेणाऱ्याचा नंबर"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">💳 पेमेंट पद्धत निवडा</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="payCashBtn" onclick="selectPayment('कॅश (रोख)')"
+                        class="py-2.5 px-3 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-900 font-extrabold text-xs transition">
+                        💵 कॅश (रोख)
+                    </button>
+                    <button type="button" id="payUpiBtn" onclick="selectPayment('UPI पेमेंट')"
+                        class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-xs transition">
+                        📱 UPI पेमेंट
+                    </button>
+                </div>
+                <div id="upiPreviewBox" class="hidden mt-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 flex items-center justify-between gap-2">
+                    <span>कंपनी UPI ID: <span id="upiIdDisplay" class="font-mono"></span></span>
+                    <span class="text-[10px] bg-emerald-200/70 px-2 py-0.5 rounded">कन्फर्म झाल्यावर QR दिसेल</span>
+                </div>
+            </div>
+
+            <!-- Mandatory Legal Safety Checkbox -->
+            <div id="safetyCheckboxBox" class="p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 transition-all">
+                <label for="safetyCheckbox" class="flex items-start gap-2.5 cursor-pointer select-none">
+                    <input type="checkbox" id="safetyCheckbox"
+                        onchange="document.getElementById('safetyCheckboxBox').classList.remove('border-rose-500','bg-rose-50','ring-2','ring-rose-300')"
+                        class="mt-0.5 w-5 h-5 rounded accent-sky-700 shrink-0 cursor-pointer">
+                    <span class="text-xs font-bold text-amber-950 leading-snug">
+                        मी हमी देतो की माझ्या पार्सल/सामानात कोणतीही बेकायदेशीर, ज्वलनशील किंवा प्रतिबंधित वस्तू नाही आणि मी वाहनाच्या सीट/वजन व हेल्मेट नियमांचे पालन करेन.
+                    </span>
+                </label>
+            </div>
+
+            <!-- Confirm Booking Button -->
+            <button type="button" onclick="initiateBooking()"
+                class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-blue-800 hover:from-sky-500 hover:to-blue-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-sky-900/20 flex items-center justify-center gap-2 transition">
+                ✅ बुकिंग कन्फर्म करा
+            </button>
+        </section>
+    </main>
+
+    <!-- OWNER PANEL VIEW (PIN PROTECTED) -->
+    <section id="ownerPanelView" class="hidden flex-1 w-full max-w-4xl mx-auto px-3.5 py-4 space-y-4">
+        <div class="bg-slate-900 text-white rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-md">
+            <div>
+                <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-1.5">🛡️ मालक नियंत्रण पॅनेल</h2>
+                <p class="text-[11px] text-sky-300">यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस • अमळनेर</p>
+            </div>
+            <button type="button" onclick="closeOwnerPanel()"
+                class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-100 text-xs font-extrabold transition">
+                ← ग्राहक स्क्रीनवर जा
+            </button>
+        </div>
+
+        <!-- 4 Owner Tabs -->
+        <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm border border-sky-100">
+            <button type="button" onclick="switchOwnerTab('bookings')" id="tabBtn-bookings"
+                class="py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold bg-sky-700 text-white transition">📋 बुकिंग</button>
+            <button type="button" onclick="switchOwnerTab('drivers')" id="tabBtn-drivers"
+                class="py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-600 hover:bg-sky-50 transition">🚘 ड्रायव्हर्स</button>
+            <button type="button" onclick="switchOwnerTab('ledger')" id="tabBtn-ledger"
+                class="py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-600 hover:bg-sky-50 transition">💰 खातेवही</button>
+            <button type="button" onclick="switchOwnerTab('settings')" id="tabBtn-settings"
+                class="py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-600 hover:bg-sky-50 transition">⚙️ सेटिंग्ज</button>
+        </div>
+
+        <!-- TAB 1: BOOKINGS -->
+        <div id="ownerTab-bookings" class="space-y-4">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="bg-white p-3 rounded-2xl border border-sky-100 shadow-sm">
+                    <p class="text-[11px] font-bold text-slate-500">एकूण बुकिंग्ज</p>
+                    <p id="statTotalBookings" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+                </div>
+                <div class="bg-white p-3 rounded-2xl border border-sky-100 shadow-sm">
+                    <p class="text-[11px] font-bold text-slate-500">एकूण व्यवसाय</p>
+                    <p id="statTotalRevenue" class="text-xl font-extrabold text-sky-700 mt-0.5">₹0</p>
+                </div>
+                <div class="bg-white p-3 rounded-2xl border border-emerald-100 shadow-sm">
+                    <p class="text-[11px] font-bold text-emerald-700">तुमचे कमिशन (<span id="statCommPct">10</span>%)</p>
+                    <p id="statTotalCommission" class="text-xl font-extrabold text-emerald-700 mt-0.5">₹0</p>
+                </div>
+                <div class="bg-white p-3 rounded-2xl border border-amber-100 shadow-sm">
+                    <p class="text-[11px] font-bold text-amber-700">ड्रायव्हर देय</p>
+                    <p id="statDriverPayable" class="text-xl font-extrabold text-amber-700 mt-0.5">₹0</p>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-slate-800">बुकिंग रजिस्टर</h3>
+                <button type="button" onclick="openManualBookingModal()"
+                    class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold shadow-sm transition">
+                    + मॅन्युअल बुकिंग नोंदवा
+                </button>
+            </div>
+
+            <div id="bookingsList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 2: DRIVERS -->
+        <div id="ownerTab-drivers" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5" id="driverFilterBtns">
+                    <button type="button" onclick="filterDrivers('all')" data-filter="all" class="driver-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-700 text-white">सर्व</button>
+                    <button type="button" onclick="filterDrivers('bike')" data-filter="bike" class="driver-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200">🏍️ बाईक</button>
+                    <button type="button" onclick="filterDrivers('rickshaw')" data-filter="rickshaw" class="driver-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200">🛺 ऑटो</button>
+                    <button type="button" onclick="filterDrivers('ape')" data-filter="ape" class="driver-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200">🚐 अ‍ॅपे</button>
+                    <button type="button" onclick="filterDrivers('tempo')" data-filter="tempo" class="driver-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200">🚚 छोटा हत्ती</button>
+                </div>
+                <button type="button" onclick="openDriverModal()"
+                    class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold shadow-sm transition">
+                    + नवीन ड्रायव्हर जोडा
+                </button>
+            </div>
+            <div id="driversList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- TAB 3: LEDGER -->
+        <div id="ownerTab-ledger" class="hidden space-y-4">
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950 font-medium leading-relaxed">
+                💡 <b>खातेवही नियम:</b> बुकिंग <b>'✅ पूर्ण'</b> केल्यावर कॅश ऑर्डरचे कमिशन ड्रायव्हरच्या वॉलेटमधून वजा (<b>-</b>) होते आणि UPI ऑर्डरचे ड्रायव्हर उत्पन्न जमा (<b>+</b>) होते.
+                <br><span class="text-emerald-700 font-bold">हिरवा (+)</span> = ड्रायव्हरला देणे आहे • <span class="text-rose-700 font-bold">लाल (-)</span> = ड्रायव्हरकडून कमिशन येणे बाकी आहे.
+            </div>
+            <div id="ledgerList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 4: SETTINGS -->
+        <div id="ownerTab-settings" class="hidden space-y-4">
+            <!-- General & Rates -->
+            <div class="bg-white rounded-2xl border border-sky-100 p-4 space-y-3.5 shadow-sm">
+                <h3 class="text-sm font-extrabold text-slate-900">⚙️ व्यवसाय व दरपत्रक सेटिंग्ज</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">व्यवसायाचे नाव</label>
+                        <input type="text" id="setBusinessName" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">मालक WhatsApp नंबर (१० अंकी)</label>
+                        <input type="tel" id="setOwnerNumber" maxlength="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">कंपनी UPI ID (ऑनलाइन पेमेंटसाठी)</label>
+                        <input type="text" id="setUpiId" placeholder="उदा. 8805765379@ybl" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">मालक कमिशन (%)</label>
+                        <input type="number" id="setCommission" min="0" max="50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+
+                <!-- Toggles -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        <span class="text-xs font-bold text-slate-800">🔐 OTP कन्फर्मेशन चालू ठेवा</span>
+                        <input type="checkbox" id="setOtpEnabled" class="w-5 h-5 accent-sky-700">
+                    </label>
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        <span class="text-xs font-bold text-slate-800">🔊 मराठी व्हाईस अलर्ट चालू ठेवा</span>
+                        <input type="checkbox" id="setVoiceEnabled" class="w-5 h-5 accent-sky-700">
+                    </label>
+                </div>
+
+                <!-- Rate Card Inputs -->
+                <div class="pt-2">
+                    <p class="text-xs font-extrabold text-slate-800 mb-2">दरपत्रक (पहिले ३ किमी भाडे / पुढील प्रति किमी ₹)</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold">🏍️ बाईक</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="rate-bike-base" class="w-16 px-2 py-1 rounded-lg border text-xs font-bold text-center" placeholder="बेस">
+                                <span class="text-xs">/</span>
+                                <input type="number" id="rate-bike-km" class="w-14 px-2 py-1 rounded-lg border text-xs font-bold text-center" placeholder="किमी">
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold">🛺 ऑटो रिक्षा</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="rate-rickshaw-base" class="w-16 px-2 py-1 rounded-lg border text-xs font-bold text-center">
+                                <span class="text-xs">/</span>
+                                <input type="number" id="rate-rickshaw-km" class="w-14 px-2 py-1 rounded-lg border text-xs font-bold text-center">
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold">🚐 अ‍ॅपे टेम्पो</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="rate-ape-base" class="w-16 px-2 py-1 rounded-lg border text-xs font-bold text-center">
+                                <span class="text-xs">/</span>
+                                <input type="number" id="rate-ape-km" class="w-14 px-2 py-1 rounded-lg border text-xs font-bold text-center">
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold">🚚 छोटा हत्ती</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="rate-tempo-base" class="w-16 px-2 py-1 rounded-lg border text-xs font-bold text-center">
+                                <span class="text-xs">/</span>
+                                <input type="number" id="rate-tempo-km" class="w-14 px-2 py-1 rounded-lg border text-xs font-bold text-center">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="saveSettingsFromUI()"
+                    class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs transition">
+                    💾 सर्व सेटिंग्ज सेव्ह करा
+                </button>
+            </div>
+
+            <!-- Security PIN Change -->
+            <div class="bg-white rounded-2xl border border-sky-100 p-4 space-y-2.5 shadow-sm">
+                <h3 class="text-sm font-extrabold text-slate-900">🔑 सुरक्षा PIN बदला</h3>
+                <div class="flex gap-2">
+                    <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="नवीन ४ अंकी PIN"
+                        class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <button type="button" onclick="changeOwnerPin()"
+                        class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">बदला</button>
+                </div>
+            </div>
+
+            <!-- Customer Shareable Link -->
+            <div class="bg-white rounded-2xl border border-sky-100 p-4 space-y-2.5 shadow-sm">
+                <h3 class="text-sm font-extrabold text-slate-900">🔗 ग्राहक बुकिंग लिंक</h3>
+                <p class="text-xs text-slate-600">ही लिंक ग्राहकांना पाठवल्यास त्यांना तुमचा नंबर, UPI आणि ठरवलेले दर आपोआप दिसतील.</p>
+                <button type="button" onclick="copyCustomerLink()"
+                    class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+                    🔗 ग्राहक बुकिंग लिंक कॉपी करा
+                </button>
+            </div>
+
+            <!-- Ready WhatsApp Advertisement -->
+            <div class="bg-white rounded-2xl border border-sky-100 p-4 space-y-2.5 shadow-sm">
+                <h3 class="text-sm font-extrabold text-slate-900">📢 तयार WhatsApp जाहिरात</h3>
+                <pre id="promoPreview" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs whitespace-pre-wrap font-sans leading-relaxed text-slate-800"></pre>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="copyPromoAd()" class="py-2.5 rounded-xl bg-slate-800 text-white text-xs font-extrabold">📋 कॉपी करा</button>
+                    <button type="button" onclick="sharePromoWhatsApp()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">📲 WhatsApp शेअर</button>
+                </div>
+            </div>
+
+            <!-- WhatsApp Alert Tone Studio -->
+            <div class="bg-white rounded-2xl border border-sky-100 p-4 space-y-3 shadow-sm">
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">🎵 WhatsApp अलर्ट टोन स्टुडिओ</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">खालील खास .wav टोन डाउनलोड करून तुमच्या आणि ड्रायव्हर्सच्या WhatsApp Custom Notifications मध्ये सेट करा.</p>
+                </div>
+                <div class="space-y-2">
+                    <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-slate-800">🔔 मालक ऑर्डर टोन</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="AudioEngine.playTone('owner')" class="px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-xs font-bold">▶️ ऐका</button>
+                            <button type="button" onclick="AudioEngine.downloadWav('owner', 'Yash_Owner_Order_Tone.wav')" class="px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-bold">⬇️ .wav</button>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-slate-800">🚚 ड्रायव्हर डिस्पॅच टोन</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="AudioEngine.playTone('dispatch')" class="px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-xs font-bold">▶️ ऐका</button>
+                            <button type="button" onclick="AudioEngine.downloadWav('dispatch', 'Yash_Driver_Dispatch_Tone.wav')" class="px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-bold">⬇️ .wav</button>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-slate-800">💰 पेमेंट टोन</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="AudioEngine.playTone('payment')" class="px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-xs font-bold">▶️ ऐका</button>
+                            <button type="button" onclick="AudioEngine.downloadWav('payment', 'Yash_Payment_Tone.wav')" class="px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-bold">⬇️ .wav</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Backup & Restore -->
+            <div class="bg-white rounded-2xl border border-sky-100 p-4 space-y-2.5 shadow-sm">
+                <h3 class="text-sm font-extrabold text-slate-900">💾 डेटा बॅकअप व रिस्टोअर</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="exportBackup()" class="py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">⬇️ बॅकअप डाउनलोड (JSON)</button>
+                    <label class="py-2.5 rounded-xl bg-sky-100 text-sky-900 text-xs font-extrabold text-center cursor-pointer">
+                        ⬆️ बॅकअप रिस्टोअर
+                        <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-5 px-4 text-center border-t border-sky-100 bg-white/80">
+        <p class="text-xs font-bold text-slate-700" id="footerBusinessName">यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस • अमळनेर</p>
+        <p class="text-[11px] text-slate-500 mt-1">सुरक्षित, वेगवान आणि पारदर्शक स्थानिक वाहतूक सेवा</p>
+        <button type="button" onclick="openPinModal()"
+            class="mt-2.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold transition">
+            🔒 मालक लॉगिन
+        </button>
+    </footer>
+
+    <!-- MODAL: PIN LOGIN -->
+    <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4">
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center text-2xl mb-2">🔐</div>
+                <h3 class="text-base font-extrabold text-slate-900">मालक लॉगिन</h3>
+                <p class="text-xs text-slate-500 mt-0.5">४ अंकी सुरक्षा PIN टाका</p>
+            </div>
+            <div class="flex justify-center gap-3 py-1" id="pinDots">
+                <span class="w-3.5 h-3.5 rounded-full border-2 border-sky-600 bg-transparent"></span>
+                <span class="w-3.5 h-3.5 rounded-full border-2 border-sky-600 bg-transparent"></span>
+                <span class="w-3.5 h-3.5 rounded-full border-2 border-sky-600 bg-transparent"></span>
+                <span class="w-3.5 h-3.5 rounded-full border-2 border-sky-600 bg-transparent"></span>
+            </div>
+            <p id="pinErrorMsg" class="hidden text-center text-xs font-bold text-rose-600">चुकीचा PIN! पुन्हा प्रयत्न करा.</p>
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="enterPinDigit('1')" class="py-3 rounded-xl bg-slate-100 hover:bg-sky-100 font-extrabold text-lg">1</button>
+                <button type="button" onclick="enterPinDigit('2')" class="py-3 rounded-xl bg-slate-100 hover:bg-sky-100 font-extrabold text-lg">2</button>
+                <button type="button" onclick="enterPinDigit('3')" class="py-3 rounded-xl bg-slate-100 hover:bg-sky-100 font-extrabold text-lg">3</button>
+                <button type="button" onclick="enterPinDigit('4')" class="py-3 rounded-xl bg-slate-100 hover:bg-sky-100 font-extrabold text-lg">4</button>
+                <button type="button" onclick="enterPinDigit('5')" class="py-3 rounded-xl bg-slate-100 hover:bg-sky-100 font-extrabold text-lg">5</button>
+                <button type="button" onclick="enterPinDigit('6')" class="py-3 rounded-xl bg-slate-100 hover:bg-sky-100 font-extrabold text-lg">6</button>
+                <button type="button" onclick="enterPinDigit('7')" class="py-3 rounded-xl bg-slate-100 hover:bg-sky-100 font-extrabold text-lg">7</button>
+                <button type="button" onclick="enterPinDigit('8')" class="py-3 rounded-xl bg-slate-100 hover:bg-sky-100 font-extrabold text-lg">8</button>
+                <button type="button" onclick="enterPinDigit('9')" class="py-3 rounded-xl bg-slate-100 hover:bg-sky-100 font-extrabold text-lg">9</button>
+                <button type="button" onclick="closePinModal()" class="py-3 rounded-xl bg-rose-50 text-rose-700 font-extrabold text-xs">बंद</button>
+                <button type="button" onclick="enterPinDigit('0')" class="py-3 rounded-xl bg-slate-100 hover:bg-sky-100 font-extrabold text-lg">0</button>
+                <button type="button" onclick="backspacePin()" class="py-3 rounded-xl bg-amber-50 text-amber-800 font-extrabold text-base">⌫</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: OTP VERIFICATION -->
+    <div id="otpModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+            <div class="text-center">
+                <span class="text-3xl">📲</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1">OTP पडताळणी</h3>
+                <p class="text-xs text-slate-500 mt-0.5">वरच्या SMS संदेशातील ४ अंकी OTP टाका</p>
+            </div>
+            <input type="tel" id="otpInputField" maxlength="4" inputmode="numeric" placeholder="____"
+                class="w-full py-3 text-center text-2xl font-extrabold tracking-[0.5em] rounded-xl border-2 border-sky-300 focus:outline-none focus:border-sky-600">
+            <div class="flex items-center justify-between text-xs">
+                <span id="otpTimerText" class="text-slate-500 font-semibold">पुन्हा पाठवा: 30 सेकंद</span>
+                <button type="button" id="resendOtpBtn" onclick="sendDemoOtp()" disabled class="font-extrabold text-sky-700 disabled:text-slate-400">
+                    🔄 OTP पुन्हा पाठवा
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="closeOtpModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs">रद्द करा</button>
+                <button type="button" onclick="verifyOtp()" class="py-2.5 rounded-xl bg-sky-700 text-white font-extrabold text-xs">✅ तपासा</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: BOOKING CONFIRMATION -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-3.5 my-auto">
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">✅</div>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1.5">बुकिंग तयार झाले आहे!</h3>
+                <p class="text-xs text-slate-500">खालील बटणावर क्लिक करून WhatsApp वर पाठवा</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-sky-50 p-3 rounded-2xl border border-sky-100 text-center">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500">बुकिंग आयडी</p>
+                    <p id="confBookingId" class="text-sm font-extrabold text-sky-900 font-mono">YMT-0000</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500">ड्रायव्हर / डिलिव्हरी PIN</p>
+                    <p id="confDriverPin" class="text-sm font-extrabold text-amber-700 font-mono">0000</p>
+                </div>
+            </div>
+
+            <!-- Dynamic UPI QR Box -->
+            <div id="confUpiBox" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
+                <p class="text-xs font-extrabold text-emerald-900">📱 UPI पेमेंटसाठी QR स्कॅन करा (<span id="confUpiAmt">₹0</span>)</p>
+                <img id="confQrImg" src="" alt="UPI QR" class="w-36 h-36 mx-auto rounded-xl border-2 border-white shadow bg-white p-1">
+                <a id="confUpiLink" href="#" class="inline-block w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+                    📲 UPI अ‍ॅपने पेमेंट करा
+                </a>
+            </div>
+
+            <button type="button" onclick="sendBookingToWhatsApp()"
+                class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+                📲 WhatsApp वर बुकिंग पाठवा
+            </button>
+            <button type="button" onclick="closeConfirmModal()"
+                class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs">बंद करा</button>
+        </div>
+    </div>
+
+    <!-- MODAL: MANUAL BOOKING -->
+    <div id="manualBookingModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-3 my-auto">
+            <h3 class="text-base font-extrabold text-slate-900">+ मॅन्युअल बुकिंग नोंदवा</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">वाहन</label>
+                    <select id="mbVehicle" class="w-full px-2.5 py-2 rounded-xl border text-xs bg-white">
+                        <option value="bike">🏍️ बाईक</option>
+                        <option value="rickshaw">🛺 ऑटो रिक्षा</option>
+                        <option value="ape">🚐 अ‍ॅपे टेम्पो</option>
+                        <option value="tempo">🚚 छोटा हत्ती</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">पेमेंट</label>
+                    <select id="mbPayment" class="w-full px-2.5 py-2 rounded-xl border text-xs bg-white">
+                        <option value="कॅश (रोख)">💵 कॅश (रोख)</option>
+                        <option value="UPI पेमेंट">📱 UPI पेमेंट</option>
+                    </select>
+                </div>
+                <input type="text" id="mbName" placeholder="ग्राहकाचे नाव *" class="px-3 py-2 rounded-xl border text-xs">
+                <input type="tel" id="mbMobile" maxlength="10" placeholder="मोबाईल नंबर *" class="px-3 py-2 rounded-xl border text-xs">
+                <input type="text" id="mbPickup" placeholder="पिकअप पत्ता *" class="px-3 py-2 rounded-xl border text-xs">
+                <input type="text" id="mbDrop" placeholder="ड्रॉप पत्ता *" class="px-3 py-2 rounded-xl border text-xs">
+                <input type="number" id="mbDist" value="3" min="1" placeholder="किमी" class="px-3 py-2 rounded-xl border text-xs">
+                <input type="number" id="mbFare" placeholder="भाडे (₹) *" class="px-3 py-2 rounded-xl border text-xs">
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="closeManualBookingModal()" class="py-2.5 rounded-xl bg-slate-100 text-xs font-extrabold">रद्द करा</button>
+                <button type="button" onclick="saveManualBooking()" class="py-2.5 rounded-xl bg-sky-700 text-white text-xs font-extrabold">💾 जतन करा</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT DRIVER -->
+    <div id="driverModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-3 my-auto">
+            <h3 id="driverModalTitle" class="text-base font-extrabold text-slate-900">+ नवीन ड्रायव्हर जोडा</h3>
+            <input type="hidden" id="drvEditId">
+            <div class="grid grid-cols-2 gap-2.5">
+                <input type="text" id="drvName" placeholder="ड्रायव्हरचे नाव *" class="px-3 py-2 rounded-xl border text-xs">
+                <input type="tel" id="drvMobile" maxlength="10" placeholder="मोबाईल नंबर *" class="px-3 py-2 rounded-xl border text-xs">
+                <select id="drvCategory" class="px-2.5 py-2 rounded-xl border text-xs bg-white">
+                    <option value="bike">🏍️ बाईक</option>
+                    <option value="rickshaw">🛺 ऑटो रिक्षा</option>
+                    <option value="ape">🚐 अ‍ॅपे टेम्पो</option>
+                    <option value="tempo">🚚 छोटा हत्ती</option>
+                </select>
+                <input type="text" id="drvVehicleNo" placeholder="गाडी नंबर (MH19...)" class="px-3 py-2 rounded-xl border text-xs uppercase">
+                <input type="text" id="drvRcNo" placeholder="RC नंबर" class="px-3 py-2 rounded-xl border text-xs">
+                <input type="text" id="drvLicenseNo" placeholder="लायसन्स नंबर" class="px-3 py-2 rounded-xl border text-xs">
+                <input type="text" id="drvAadhaar" maxlength="12" placeholder="आधार नंबर" class="px-3 py-2 rounded-xl border text-xs">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">विमा (Insurance) वैधता</label>
+                    <input type="date" id="drvInsurance" class="w-full px-2.5 py-1.5 rounded-xl border text-xs">
+                </div>
+            </div>
+            <input type="text" id="drvAddress" placeholder="ड्रायव्हरचा पत्ता (अमळनेर)" class="w-full px-3 py-2 rounded-xl border text-xs">
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="closeDriverModal()" class="py-2.5 rounded-xl bg-slate-100 text-xs font-extrabold">रद्द करा</button>
+                <button type="button" onclick="saveDriver()" class="py-2.5 rounded-xl bg-sky-700 text-white text-xs font-extrabold">💾 जतन करा</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: LEDGER TRANSACTION & HISTORY -->
+    <div id="ledgerTxModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-3">
+            <h3 id="ledgerTxTitle" class="text-base font-extrabold text-slate-900">व्यवहार नोंदवा</h3>
+            <input type="hidden" id="ledgerTxDriverId">
+            <input type="hidden" id="ledgerTxType">
+            <input type="number" id="ledgerTxAmount" placeholder="रक्कम (₹) *" class="w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold">
+            <input type="text" id="ledgerTxNote" placeholder="शेरा (उदा. अ‍ॅडव्हान्स जमा / UPI पेमेंट)" class="w-full px-3.5 py-2.5 rounded-xl border text-xs">
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="closeLedgerTxModal()" class="py-2.5 rounded-xl bg-slate-100 text-xs font-extrabold">रद्द</button>
+                <button type="button" onclick="saveLedgerTx()" class="py-2.5 rounded-xl bg-sky-700 text-white text-xs font-extrabold">✅ नोंदवा</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ledgerHistoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-3 max-h-[80vh] flex flex-col">
+            <div class="flex items-center justify-between">
+                <h3 id="ledgerHistoryTitle" class="text-sm font-extrabold text-slate-900">📜 व्यवहार इतिहास</h3>
+                <button type="button" onclick="document.getElementById('ledgerHistoryModal').classList.add('hidden')" class="text-xs font-bold text-slate-500">✕ बंद</button>
+            </div>
+            <div id="ledgerHistoryList" class="overflow-y-auto space-y-2 flex-1 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: GENERIC CONFIRMATION (NO window.confirm) -->
+    <div id="genericConfirmModal" class="hidden fixed inset-0 z-[70] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4 text-center">
+            <p id="genericConfirmText" class="text-sm font-bold text-slate-800"></p>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="closeGenericConfirm()" class="py-2.5 rounded-xl bg-slate-100 text-xs font-extrabold">नाही</button>
+                <button type="button" id="genericConfirmYesBtn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">होय</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. STATE, CONSTANTS & STORAGE
+        ========================================================= */
+        const STORAGE_KEYS = {
+            SETTINGS: 'ymt_settings_v1',
+            DRIVERS: 'ymt_drivers_v1',
+            BOOKINGS: 'ymt_bookings_v1',
+            PIN: 'ymt_owner_pin_v1'
+        };
+
+        const AMALNER_LOCATIONS = [
+            'एस.टी. स्टँड', 'रेल्वे स्टेशन', 'बाजार समिती / APMC',
+            'मुख्य बाजारपेठ', 'तांबेपुरा', 'धुळे रोड', 'गांधी चौक', 'प्रताप कॉलेज'
+        ];
+
+        const VEHICLE_META = {
+            bike: {
+                name: 'बाईक', emoji: '🏍️',
+                rule: 'फक्त १ प्रवासी सीट व हेल्मेट सक्तीचे | पार्सल २० किलो पर्यंत',
+                bannerClass: 'mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900 leading-relaxed flex items-start gap-2 transition-all'
+            },
+            rickshaw: {
+                name: 'ऑटो रिक्षा', emoji: '🛺',
+                rule: 'कमाल ३ प्रवासी सीट मर्यादा | १५० किलो पर्यंत',
+                bannerClass: 'mt-3 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900 leading-relaxed flex items-start gap-2 transition-all'
+            },
+            ape: {
+                name: 'अ‍ॅपे टेम्पो', emoji: '🚐',
+                rule: 'कायद्याने मंजूर (RTO) वजन मर्यादा | ओव्हरलोडिंगला सक्त मनाई',
+                bannerClass: 'mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950 leading-relaxed flex items-start gap-2 transition-all'
+            },
+            tempo: {
+                name: 'छोटा हत्ती', emoji: '🚚',
+                rule: 'कायद्याने मंजूर (RTO) वजन मर्यादा | ओव्हरलोडिंगला सक्त मनाई',
+                bannerClass: 'mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950 leading-relaxed flex items-start gap-2 transition-all'
+            }
+        };
+
+        const DEFAULT_SETTINGS = {
+            businessName: 'यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस',
+            ownerNumber: '8805765379',
+            upiId: '',
+            commissionPct: 10,
+            otpEnabled: true,
+            voiceEnabled: true,
+            rates: {
+                bike: { base: 30, perKm: 10 },
+                rickshaw: { base: 50, perKm: 15 },
+                ape: { base: 120, perKm: 25 },
+                tempo: { base: 200, perKm: 35 }
+            }
+        };
+
+        let settings = loadJSON(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
+        let drivers = loadJSON(STORAGE_KEYS.DRIVERS, []);
+        let bookings = loadJSON(STORAGE_KEYS.BOOKINGS, []);
+        let ownerPin = localStorage.getItem(STORAGE_KEYS.PIN) || '1234';
+
+        let selectedVehicle = 'bike';
+        let selectedPayment = 'कॅश (रोख)';
+        let activeAddressField = 'pickupInput';
+        let currentDriverFilter = 'all';
+        let enteredPin = '';
+        let currentPendingBooking = null;
+        let currentDemoOtp = '';
+        let otpTimerInterval = null;
+
+        function loadJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(fallback));
+            }
+        }
+        function saveJSON(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+        }
+
+        /* =========================================================
+           2. AUDIO CHIME, MARATHI VOICE ALERT & WAV GENERATOR
+        ========================================================= */
+        const AudioEngine = {
+            ctx: null,
+            getCtx() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+                return this.ctx;
+            },
+            patterns: {
+                otp: [[587.33, 0.12], [880, 0.18]],
+                confirm: [[523.25, 0.12], [659.25, 0.12], [783.99, 0.14], [1046.5, 0.25]],
+                owner: [[659.25, 0.12], [987.77, 0.12], [1318.5, 0.22], [987.77, 0.12], [1318.5, 0.28]],
+                dispatch: [[440, 0.12], [554.37, 0.12], [659.25, 0.18], [880, 0.24]],
+                payment: [[783.99, 0.1], [1046.5, 0.14], [1318.5, 0.28]]
+            },
+            playTone(type) {
+                try {
+                    const ctx = this.getCtx();
+                    if (!ctx) return;
+                    const notes = this.patterns[type] || this.patterns.confirm;
+                    let t = ctx.currentTime + 0.02;
+                    notes.forEach(([freq, dur]) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.001, t);
+                        gain.gain.exponentialRampToValueAtTime(0.28, t + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + dur + 0.02);
+                        t += dur + 0.03;
+                    });
+                } catch (e) {}
+            },
+            speak(marathiText) {
+                if (!settings.voiceEnabled) return;
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                        const u = new SpeechSynthesisUtterance(marathiText);
+                        u.lang = 'mr-IN';
+                        u.rate = 0.98;
+                        window.speechSynthesis.speak(u);
+                    }
+                } catch (e) {}
+            },
+            trigger(type, text) {
+                if (!settings.voiceEnabled) return;
+                this.playTone(type);
+                if (text) setTimeout(() => this.speak(text), 450);
+            },
+            downloadWav(type, filename) {
+                try {
+                    const sampleRate = 22050;
+                    const notes = this.patterns[type] || this.patterns.owner;
+                    const totalSec = notes.reduce((s, n) => s + n[1] + 0.04, 0.15);
+                    const numSamples = Math.floor(sampleRate * totalSec);
+                    const buffer = new ArrayBuffer(44 + numSamples * 2);
+                    const view = new DataView(buffer);
+
+                    const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+                    writeStr(0, 'RIFF');
+                    view.setUint32(4, 36 + numSamples * 2, true);
+                    writeStr(8, 'WAVE');
+                    writeStr(12, 'fmt ');
+                    view.setUint32(16, 16, true);
+                    view.setUint16(20, 1, true);
+                    view.setUint16(22, 1, true);
+                    view.setUint32(24, sampleRate, true);
+                    view.setUint32(28, sampleRate * 2, true);
+                    view.setUint16(32, 2, true);
+                    view.setUint16(34, 16, true);
+                    writeStr(36, 'data');
+                    view.setUint32(40, numSamples * 2, true);
+
+                    let cursor = Math.floor(sampleRate * 0.05);
+                    notes.forEach(([freq, dur]) => {
+                        const len = Math.floor(sampleRate * dur);
+                        for (let i = 0; i < len && cursor + i < numSamples; i++) {
+                            const env = Math.min(1, i / 300) * Math.min(1, (len - i) / 500);
+                            const sample = Math.sin(2 * Math.PI * freq * (i / sampleRate)) * 0.55 * env;
+                            view.setInt16(44 + (cursor + i) * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+                        }
+                        cursor += len + Math.floor(sampleRate * 0.04);
+                    });
+
+                    const blob = new Blob([buffer], { type: 'audio/wav' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                    showToast('🎵 .wav टोन डाउनलोड झाला!', 'success');
+                } catch (e) {
+                    showToast('टोन डाउनलोड करताना त्रुटी आली.', 'error');
+                }
+            }
+        };
+
+        /* =========================================================
+           3. UI HELPERS (TOAST, COPY, CONFIRM)
+        ========================================================= */
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-700 text-white',
+                error: 'bg-rose-700 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold text-center pointer-events-auto`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function copyTextSafe(text, successMsg = 'कॉपी झाले!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (e) {
+                showToast('कॉपी करता आले नाही.', 'error');
+            }
+            ta.remove();
+        }
+
+        function showGenericConfirm(text, onYes) {
+            document.getElementById('genericConfirmText').textContent = text;
+            const btn = document.getElementById('genericConfirmYesBtn');
+            btn.onclick = () => { closeGenericConfirm(); onYes(); };
+            document.getElementById('genericConfirmModal').classList.remove('hidden');
+        }
+        function closeGenericConfirm() {
+            document.getElementById('genericConfirmModal').classList.add('hidden');
+        }
+
+        /* =========================================================
+           4. CUSTOMER BOOKING LOGIC
+        ========================================================= */
+        function applySharedUrlConfig() {
+            try {
+                const params = new URLSearchParams(window.location.search || window.location.hash.replace(/^#/, ''));
+                const cfg = params.get('cfg');
+                if (cfg) {
+                    const parsed = JSON.parse(decodeURIComponent(atob(cfg)));
+                    if (parsed.b) settings.businessName = parsed.b;
+                    if (parsed.n) settings.ownerNumber = parsed.n;
+                    if (parsed.u !== undefined) settings.upiId = parsed.u;
+                    if (parsed.r) settings.rates = parsed.r;
+                }
+            } catch (e) {}
+        }
+
+        function renderLocationChips() {
+            const container = document.getElementById('locationChips');
+            container.innerHTML = AMALNER_LOCATIONS.map(loc => `
+                <button type="button" onclick="fillLocation('${loc}')"
+                    class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-bold text-sky-900 transition active:scale-95">
+                    📍 ${loc}
+                </button>
+            `).join('');
+        }
+
+        function fillLocation(loc) {
+            const target = document.getElementById(activeAddressField) || document.getElementById('pickupInput');
+            target.value = `${loc}, अमळनेर`;
+            if (activeAddressField === 'pickupInput') activeAddressField = 'dropInput';
+        }
+
+        function openGoogleMaps() {
+            const p = document.getElementById('pickupInput').value.trim() || 'Amalner, Maharashtra';
+            const d = document.getElementById('dropInput').value.trim() || 'Amalner Railway Station, Maharashtra';
+            const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(p + ', Amalner, Maharashtra')}&destination=${encodeURIComponent(d + ', Amalner, Maharashtra')}`;
+            window.open(url, '_blank');
+        }
+
+        function selectVehicle(type) {
+            selectedVehicle = type;
+            ['bike', 'rickshaw', 'ape', 'tempo'].forEach(v => {
+                const card = document.getElementById(`card-${v}`);
+                const badge = document.getElementById(`badge-${v}`);
+                if (v === type) {
+                    card.className = 'text-left p-3 rounded-xl border-2 border-sky-600 bg-sky-50/80 ring-1 ring-sky-500 transition-all flex flex-col justify-between gap-2 active:scale-[0.98]';
+                    badge.className = 'text-[11px] font-extrabold text-sky-900 bg-sky-100 px-2 py-0.5 rounded-md';
+                } else {
+                    card.className = 'text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-300 transition-all flex flex-col justify-between gap-2 active:scale-[0.98]';
+                    badge.className = 'text-[11px] font-extrabold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md';
+                }
+            });
+            const meta = VEHICLE_META[type];
+            const banner = document.getElementById('vehicleRuleBanner');
+            banner.className = meta.bannerClass;
+            document.getElementById('vehicleRuleText').textContent = `${meta.name} नियम: ${meta.rule}`;
+            updateFareUI();
+        }
+
+        function syncDistance(val) {
+            let km = parseInt(val, 10);
+            if (isNaN(km) || km < 1) km = 1;
+            if (km > 50) km = 50;
+            document.getElementById('distanceSlider').value = km;
+            document.getElementById('distanceInput').value = km;
+            updateFareUI();
+        }
+
+        function calculateFare(vehicleType, km) {
+            const r = settings.rates[vehicleType] || DEFAULT_SETTINGS.rates[vehicleType];
+            const extraKm = Math.max(0, km - 3);
+            return Number(r.base) + (extraKm * Number(r.perKm));
+        }
+
+        function updateFareUI() {
+            const km = parseInt(document.getElementById('distanceInput').value, 10) || 3;
+            const r = settings.rates[selectedVehicle];
+            const fare = calculateFare(selectedVehicle, km);
+            document.getElementById('liveFareDisplay').textContent = `₹${fare}`;
+            const extra = Math.max(0, km - 3);
+            document.getElementById('fareBreakdown').textContent = extra > 0
+                ? `पहिले ३ किमी: ₹${r.base} + ${extra} किमी × ₹${r.perKm}`
+                : `पहिले ३ किमी किमान भाडे: ₹${r.base}`;
+        }
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            const cashBtn = document.getElementById('payCashBtn');
+            const upiBtn = document.getElementById('payUpiBtn');
+            const upiBox = document.getElementById('upiPreviewBox');
+            if (method === 'कॅश (रोख)') {
+                cashBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-900 font-extrabold text-xs transition';
+                upiBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-xs transition';
+                upiBox.classList.add('hidden');
+            } else {
+                upiBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-extrabold text-xs transition';
+                cashBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-xs transition';
+                if (settings.upiId) {
+                    document.getElementById('upiIdDisplay').textContent = settings.upiId;
+                    upiBox.classList.remove('hidden');
+                } else {
+                    upiBox.classList.add('hidden');
+                }
+            }
+        }
+
+        function initiateBooking() {
+            const pickup = document.getElementById('pickupInput').value.trim();
+            const drop = document.getElementById('dropInput').value.trim();
+            const name = document.getElementById('customerName').value.trim();
+            const mobile = document.getElementById('customerMobile').value.trim();
+            const receiverMobile = document.getElementById('receiverMobile').value.trim();
+            const itemType = document.getElementById('itemTypeSelect').value;
+            const km = parseInt(document.getElementById('distanceInput').value, 10) || 3;
+            const safetyChecked = document.getElementById('safetyCheckbox').checked;
+
+            if (!pickup || !drop) return showToast('कृपया पिकअप आणि ड्रॉप पत्ता टाका.', 'error');
+            if (!name) return showToast('कृपया तुमचे नाव टाका.', 'error');
+            if (!/^\d{10}$/.test(mobile)) return showToast('कृपया अचूक १० अंकी मोबाईल नंबर टाका.', 'error');
+            if (!safetyChecked) {
+                const box = document.getElementById('safetyCheckboxBox');
+                box.classList.add('border-rose-500', 'bg-rose-50', 'ring-2', 'ring-rose-300');
+                return showToast('कृपया सुरक्षिततेच्या हमीवर टिक (✓) करा.', 'error');
+            }
+
+            const fare = calculateFare(selectedVehicle, km);
+            currentPendingBooking = {
+                id: 'YMT-' + Math.floor(1000 + Math.random() * 9000),
+                driverPin: String(Math.floor(1000 + Math.random() * 9000)),
+                date: new Date().toLocaleString('mr-IN'),
+                vehicle: selectedVehicle,
+                pickup, drop, km, fare, itemType,
+                name, mobile, receiverMobile,
+                payment: selectedPayment,
+                status: 'प्रलंबित',
+                driverId: '',
+                ledgerSettled: false
+            };
+
+            if (settings.otpEnabled) {
+                openOtpModal();
+            } else {
+                finalizeBooking();
+            }
+        }
+
+        function openOtpModal() {
+            document.getElementById('otpInputField').value = '';
+            document.getElementById('otpModal').classList.remove('hidden');
+            sendDemoOtp();
+        }
+        function closeOtpModal() {
+            document.getElementById('otpModal').classList.add('hidden');
+            document.getElementById('otpSmsBanner').classList.add('hidden');
+            clearInterval(otpTimerInterval);
+        }
+        function sendDemoOtp() {
+            currentDemoOtp = String(Math.floor(1000 + Math.random() * 9000));
+            document.getElementById('demoOtpDisplay').textContent = currentDemoOtp;
+            document.getElementById('otpSmsBanner').classList.remove('hidden');
+            AudioEngine.trigger('otp', `${settings.businessName}. तुमचा ओटीपी आला आहे.`);
+
+            let sec = 30;
+            const resendBtn = document.getElementById('resendOtpBtn');
+            const timerText = document.getElementById('otpTimerText');
+            resendBtn.disabled = true;
+            clearInterval(otpTimerInterval);
+            timerText.textContent = `पुन्हा पाठवा: ${sec} सेकंद`;
+            otpTimerInterval = setInterval(() => {
+                sec--;
+                if (sec <= 0) {
+                    clearInterval(otpTimerInterval);
+                    timerText.textContent = 'OTP मिळाला नाही का?';
+                    resendBtn.disabled = false;
+                } else {
+                    timerText.textContent = `पुन्हा पाठवा: ${sec} सेकंद`;
+                }
+            }, 1000);
+        }
+        function autoFillOtp() {
+            document.getElementById('otpInputField').value = currentDemoOtp;
+            document.getElementById('otpSmsBanner').classList.add('hidden');
+        }
+        function verifyOtp() {
+            const entered = document.getElementById('otpInputField').value.trim();
+            if (entered !== currentDemoOtp) return showToast('चुकीचा OTP! कृपया पुन्हा तपासा.', 'error');
+            closeOtpModal();
+            finalizeBooking();
+        }
+
+        function finalizeBooking() {
+            bookings.unshift(currentPendingBooking);
+            saveJSON(STORAGE_KEYS.BOOKINGS, bookings);
+
+            document.getElementById('confBookingId').textContent = currentPendingBooking.id;
+            document.getElementById('confDriverPin').textContent = currentPendingBooking.driverPin;
+
+            const upiBox = document.getElementById('confUpiBox');
+            if (currentPendingBooking.payment === 'UPI पेमेंट' && settings.upiId) {
+                const upiUrl = `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent(settings.businessName)}&am=${currentPendingBooking.fare}&cu=INR&tn=${encodeURIComponent(currentPendingBooking.id)}`;
+                document.getElementById('confUpiAmt').textContent = `₹${currentPendingBooking.fare}`;
+                document.getElementById('confQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+                document.getElementById('confUpiLink').href = upiUrl;
+                upiBox.classList.remove('hidden');
+            } else {
+                upiBox.classList.add('hidden');
+            }
+
+            document.getElementById('confirmModal').classList.remove('hidden');
+            AudioEngine.trigger('confirm', `${settings.businessName}. तुमचे बुकिंग कन्फर्म झाले आहे. धन्यवाद!`);
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        function sendBookingToWhatsApp() {
+            if (!currentPendingBooking) return;
+            const b = currentPendingBooking;
+            const v = VEHICLE_META[b.vehicle];
+            let msg = `🚀 *${settings.businessName}* 🚀\n`;
+            msg += `🆔 *बुकिंग आयडी:* ${b.id}\n`;
+            msg += `🔑 *डिलिव्हरी PIN:* ${b.driverPin}\n`;
+            msg += `━━━━━━━━━━━━━━━━━━\n`;
+            msg += `${v.emoji} *वाहन:* ${v.name}\n`;
+            msg += `📦 *प्रकार:* ${b.itemType}\n`;
+            msg += `📍 *पिकअप:* ${b.pickup}\n`;
+            msg += `🏁 *ड्रॉप:* ${b.drop}\n`;
+            msg += `📏 *अंतर:* ${b.km} किमी\n`;
+            msg += `💰 *अंदाजे भाडे:* ₹${b.fare}\n`;
+            msg += `💳 *पेमेंट:* ${b.payment}\n`;
+            msg += `👤 *ग्राहक:* ${b.name} (${b.mobile})\n`;
+            if (b.receiverMobile) msg += `📞 *घेणाऱ्याचा मोबाईल:* ${b.receiverMobile}\n`;
+            msg += `📜 *वाहन नियम:* ${v.rule}\n`;
+            msg += `✅ *कायदेशीर व सुरक्षितता हमी:* स्वीकारली आहे\n`;
+            msg += `━━━━━━━━━━━━━━━━━━\nकृपया वाहन पाठवावे. धन्यवाद! 🙏`;
+
+            const num = settings.ownerNumber.replace(/\D/g, '');
+            window.open(`https://wa.me/91${num}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        /* =========================================================
+           5. PIN LOCK & OWNER PANEL NAVIGATION
+        ========================================================= */
+        function openPinModal() {
+            enteredPin = '';
+            updatePinDots();
+            document.getElementById('pinErrorMsg').classList.add('hidden');
+            document.getElementById('pinModal').classList.remove('hidden');
+        }
+        function closePinModal() {
+            document.getElementById('pinModal').classList.add('hidden');
+        }
+        function enterPinDigit(d) {
+            if (enteredPin.length >= 4) return;
+            enteredPin += d;
+            updatePinDots();
+            if (enteredPin.length === 4) {
+                if (enteredPin === ownerPin) {
+                    closePinModal();
+                    openOwnerPanel();
+                } else {
+                    document.getElementById('pinErrorMsg').classList.remove('hidden');
+                    setTimeout(() => { enteredPin = ''; updatePinDots(); }, 500);
+                }
+            }
+        }
+        function backspacePin() {
+            enteredPin = enteredPin.slice(0, -1);
+            updatePinDots();
+        }
+        function updatePinDots() {
+            const dots = document.getElementById('pinDots').children;
+            for (let i = 0; i < 4; i++) {
+                dots[i].className = i < enteredPin.length
+                    ? 'w-3.5 h-3.5 rounded-full border-2 border-sky-600 bg-sky-600'
+                    : 'w-3.5 h-3.5 rounded-full border-2 border-sky-600 bg-transparent';
+            }
+        }
+
+        function openOwnerPanel() {
+            document.getElementById('customerView').classList.add('hidden');
+            document.getElementById('ownerPanelView').classList.remove('hidden');
+            switchOwnerTab('bookings');
+        }
+        function closeOwnerPanel() {
+            document.getElementById('ownerPanelView').classList.add('hidden');
+            document.getElementById('customerView').classList.remove('hidden');
+            refreshBrandingUI();
+        }
+        function switchOwnerTab(tab) {
+            ['bookings', 'drivers', 'ledger', 'settings'].forEach(t => {
+                document.getElementById(`ownerTab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tabBtn-${t}`);
+                btn.className = t === tab
+                    ? 'py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold bg-sky-700 text-white transition'
+                    : 'py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-600 hover:bg-sky-50 transition';
+            });
+            if (tab === 'bookings') renderBookings();
+            if (tab === 'drivers') renderDrivers();
+            if (tab === 'ledger') renderLedger();
+            if (tab === 'settings') populateSettingsUI();
+        }
+
+        /* =========================================================
+           6. OWNER TAB 1: BOOKINGS, DISPATCH & RECEIPT
+        ========================================================= */
+        function renderBookings() {
+            const total = bookings.length;
+            const validBookings = bookings.filter(b => b.status !== 'रद्द');
+            const revenue = validBookings.reduce((s, b) => s + Number(b.fare || 0), 0);
+            const commPct = Number(settings.commissionPct || 10);
+            const commission = Math.round(revenue * (commPct / 100));
+            const driverPay = revenue - commission;
+
+            document.getElementById('statTotalBookings').textContent = total;
+            document.getElementById('statTotalRevenue').textContent = `₹${revenue}`;
+            document.getElementById('statCommPct').textContent = commPct;
+            document.getElementById('statTotalCommission').textContent = `₹${commission}`;
+            document.getElementById('statDriverPayable').textContent = `₹${driverPay}`;
+
+            const list = document.getElementById('bookingsList');
+            if (!bookings.length) {
+                list.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-500 border border-sky-100">अद्याप कोणतेही बुकिंग नोंदवलेले नाही.</div>`;
+                return;
+            }
+
+            list.innerHTML = bookings.map((b, idx) => {
+                const v = VEHICLE_META[b.vehicle] || VEHICLE_META.bike;
+                const matchingDrivers = drivers.filter(d => d.category === b.vehicle);
+                const statusColors = {
+                    'प्रलंबित': 'bg-amber-100 text-amber-900',
+                    'सुरू': 'bg-sky-100 text-sky-900',
+                    '✅ पूर्ण': 'bg-emerald-100 text-emerald-900',
+                    'रद्द': 'bg-rose-100 text-rose-900'
+                };
+                return `
+                <div class="bg-white rounded-2xl border border-sky-100 p-3.5 shadow-sm space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold text-sky-900 font-mono">${b.id}</span>
+                            <span class="text-[11px] font-bold text-slate-500 ml-1.5">${v.emoji} ${v.name}</span>
+                            <p class="text-[10px] text-slate-400">${b.date || ''}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${statusColors[b.status] || 'bg-slate-100'}">${b.status}</span>
+                    </div>
+                    <div class="text-xs space-y-1 text-slate-700">
+                        <p>👤 <b>${b.name}</b> (${b.mobile}) • 💳 <b>${b.payment}</b></p>
+                        <p>📍 ${b.pickup} → 🏁 ${b.drop} (${b.km} किमी) • <b class="text-sky-800">₹${b.fare}</b></p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <select onchange="assignDriverToBooking(${idx}, this.value)" class="px-2.5 py-2 rounded-xl border text-xs bg-slate-50 font-semibold">
+                            <option value="">-- ड्रायव्हर निवडा --</option>
+                            ${matchingDrivers.map(d => `<option value="${d.id}" ${b.driverId === d.id ? 'selected' : ''}>${d.name} (${d.vehicleNo || d.mobile})</option>`).join('')}
+                        </select>
+                        <select onchange="updateBookingStatus(${idx}, this.value)" class="px-2.5 py-2 rounded-xl border text-xs bg-slate-50 font-bold">
+                            ${['प्रलंबित', 'सुरू', '✅ पूर्ण', 'रद्द'].map(st => `<option value="${st}" ${b.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="dispatchToDriver(${idx})" class="py-2 px-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-extrabold">
+                            📲 ड्रायव्हरला ऑर्डर पाठवा
+                        </button>
+                        <button type="button" onclick="sendDigitalReceipt(${idx})" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">
+                            🧾 डिजिटल पावती
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function assignDriverToBooking(idx, driverId) {
+            bookings[idx].driverId = driverId;
+            saveJSON(STORAGE_KEYS.BOOKINGS, bookings);
+            showToast('ड्रायव्हर जोडला गेला.', 'success');
+        }
+
+        function updateBookingStatus(idx, newStatus) {
+            const b = bookings[idx];
+            b.status = newStatus;
+
+            // Auto Ledger Update on Completion (Prevent Duplicates)
+            if (newStatus === '✅ पूर्ण' && !b.ledgerSettled && b.driverId) {
+                const drv = drivers.find(d => d.id === b.driverId);
+                if (drv) {
+                    const comm = Math.round(Number(b.fare) * (Number(settings.commissionPct) / 100));
+                    drv.ledger = drv.ledger || [];
+                    if (b.payment === 'कॅश (रोख)') {
+                        drv.balance = (Number(drv.balance) || 0) - comm;
+                        drv.ledger.unshift({
+                            date: new Date().toLocaleString('mr-IN'),
+                            amount: -comm,
+                            note: `कॅश ऑर्डर कमिशन (${b.id})`
+                        });
+                    } else {
+                        const credit = Number(b.fare) - comm;
+                        drv.balance = (Number(drv.balance) || 0) + credit;
+                        drv.ledger.unshift({
+                            date: new Date().toLocaleString('mr-IN'),
+                            amount: credit,
+                            note: `UPI ऑर्डर उत्पन्न (${b.id})`
+                        });
+                    }
+                    b.ledgerSettled = true;
+                    saveJSON(STORAGE_KEYS.DRIVERS, drivers);
+                    AudioEngine.trigger('payment', 'ऑर्डर पूर्ण झाली असून खातेवही अपडेट झाली आहे.');
+                    showToast('ऑर्डर पूर्ण व खातेवही अपडेट झाली!', 'success');
+                }
+            }
+            saveJSON(STORAGE_KEYS.BOOKINGS, bookings);
+            renderBookings();
+        }
+
+        function dispatchToDriver(idx) {
+            const b = bookings[idx];
+            if (!b.driverId) return showToast('कृपया आधी ड्रायव्हर निवडा.', 'error');
+            const drv = drivers.find(d => d.id === b.driverId);
+            if (!drv) return showToast('ड्रायव्हर सापडला नाही.', 'error');
+            const v = VEHICLE_META[b.vehicle];
+            const payNote = b.payment === 'UPI पेमेंट'
+                ? '💳 *पेमेंट सूचना:* ग्राहकाने कंपनीच्या UPI वर पेमेंट केले आहे/करणार आहे (कॅश घेऊ नका).'
+                : `💵 *पेमेंट सूचना:* ग्राहकाकडून ₹${b.fare} कॅश (रोख) घ्यायचे आहेत.`;
+
+            let msg = `🚚 *नवीन ऑर्डर - ${settings.businessName}*\n`;
+            msg += `🆔 *बुकिंग:* ${b.id}\n`;
+            msg += `👤 *ग्राहक:* ${b.name} (${b.mobile})\n`;
+            msg += `📍 *पिकअप:* ${b.pickup}\n`;
+            msg += `🏁 *ड्रॉप:* ${b.drop} (${b.km} किमी)\n`;
+            msg += `💰 *भाडे:* ₹${b.fare}\n${payNote}\n`;
+            msg += `📜 *वाहन नियम:* ${v.rule}\n`;
+            msg += `🔑 *डिलिव्हरी PIN:* ${b.driverPin}`;
+
+            AudioEngine.trigger('dispatch', 'ड्रायव्हरला नवीन ऑर्डर पाठवली आहे.');
+            window.open(`https://wa.me/91${drv.mobile.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function sendDigitalReceipt(idx) {
+            const b = bookings[idx];
+            const v = VEHICLE_META[b.vehicle];
+            let msg = `🧾 *डिजिटल पावती - ${settings.businessName}*\n`;
+            msg += `━━━━━━━━━━━━━━━━━━\n`;
+            msg += `🆔 *बुकिंग आयडी:* ${b.id}\n`;
+            msg += `📅 *दिनांक:* ${b.date}\n`;
+            msg += `👤 *ग्राहक:* ${b.name}\n`;
+            msg += `${v.emoji} *वाहन:* ${v.name}\n`;
+            msg += `📍 *पिकअप:* ${b.pickup}\n`;
+            msg += `🏁 *ड्रॉप:* ${b.drop}\n`;
+            msg += `💰 *एकूण भाडे:* ₹${b.fare} (${b.payment})\n`;
+            msg += `✅ *स्थिती:* ${b.status}\n`;
+            msg += `━━━━━━━━━━━━━━━━━━\nआमची सेवा वापरल्याबद्दल मनापासून धन्यवाद! 🙏`;
+            window.open(`https://wa.me/91${b.mobile.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function openManualBookingModal() { document.getElementById('manualBookingModal').classList.remove('hidden'); }
+        function closeManualBookingModal() { document.getElementById('manualBookingModal').classList.add('hidden'); }
+        function saveManualBooking() {
+            const name = document.getElementById('mbName').value.trim();
+            const mobile = document.getElementById('mbMobile').value.trim();
+            const pickup = document.getElementById('mbPickup').value.trim();
+            const drop = document.getElementById('mbDrop').value.trim();
+            const fare = Number(document.getElementById('mbFare').value);
+            if (!name || !mobile || !pickup || !drop || !fare) return showToast('कृपया सर्व आवश्यक माहिती भरा.', 'error');
+
+            bookings.unshift({
+                id: 'YMT-' + Math.floor(1000 + Math.random() * 9000),
+                driverPin: String(Math.floor(1000 + Math.random() * 9000)),
+                date: new Date().toLocaleString('mr-IN'),
+                vehicle: document.getElementById('mbVehicle').value,
+                payment: document.getElementById('mbPayment').value,
+                name, mobile, pickup, drop,
+                km: Number(document.getElementById('mbDist').value) || 3,
+                fare, itemType: 'पार्सल', status: 'प्रलंबित', driverId: '', ledgerSettled: false
+            });
+            saveJSON(STORAGE_KEYS.BOOKINGS, bookings);
+            closeManualBookingModal();
+            renderBookings();
+            showToast('मॅन्युअल बुकिंग नोंदवले!', 'success');
+        }
+
+        /* =========================================================
+           7. OWNER TAB 2: DRIVERS FLEET MANAGEMENT
+        ========================================================= */
+        function filterDrivers(cat) {
+            currentDriverFilter = cat;
+            document.querySelectorAll('.driver-filter-btn').forEach(btn => {
+                btn.className = btn.dataset.filter === cat
+                    ? 'driver-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-700 text-white'
+                    : 'driver-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200';
+            });
+            renderDrivers();
+        }
+
+        function getInsuranceBadge(dateStr) {
+            if (!dateStr) return '';
+            const diffDays = Math.ceil((new Date(dateStr) - new Date()) / (1000 * 60 * 60 * 24));
+            if (diffDays < 0) return `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-extrabold">⚠️ विमा संपला!</span>`;
+            if (diffDays <= 30) return `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">⏳ विमा ${diffDays} दिवसांत संपेल</span>`;
+            return `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">🛡️ विमा वैध</span>`;
+        }
+
+        function renderDrivers() {
+            const list = document.getElementById('driversList');
+            const filtered = currentDriverFilter === 'all' ? drivers : drivers.filter(d => d.category === currentDriverFilter);
+            if (!filtered.length) {
+                list.innerHTML = `<div class="col-span-full bg-white p-6 rounded-2xl text-center text-xs text-slate-500 border border-sky-100">या कॅटेगरीत कोणताही ड्रायव्हर जोडलेला नाही.</div>`;
+                return;
+            }
+            list.innerHTML = filtered.map(d => {
+                const v = VEHICLE_META[d.category] || VEHICLE_META.bike;
+                const stColors = { 'उपलब्ध': 'bg-emerald-100 text-emerald-800', 'व्यस्त': 'bg-amber-100 text-amber-800', 'सुट्टीवर': 'bg-slate-200 text-slate-700' };
+                return `
+                <div class="bg-white rounded-2xl border border-sky-100 p-3.5 shadow-sm space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-900">${d.name}</h4>
+                            <p class="text-[11px] font-bold text-sky-800">${v.emoji} ${v.name} • ${d.vehicleNo || '-'}</p>
+                        </div>
+                        <button type="button" onclick="cycleDriverStatus('${d.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${stColors[d.status] || stColors['उपलब्ध']}">
+                            ${d.status || 'उपलब्ध'}
+                        </button>
+                    </div>
+                    <div class="text-[11px] text-slate-600 space-y-0.5">
+                        <p>📱 ${d.mobile} • RC: ${d.rcNo || '-'} • DL: ${d.licenseNo || '-'}</p>
+                        <p>🪪 आधार: ${d.aadhaar || '-'} • 🏠 ${d.address || '-'}</p>
+                        <div class="pt-1">${getInsuranceBadge(d.insurance)}</div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 pt-1">
+                        <a href="tel:${d.mobile}" class="py-1.5 rounded-lg bg-sky-50 text-sky-900 text-center text-[11px] font-extrabold">📞 कॉल</a>
+                        <a href="https://wa.me/91${d.mobile.replace(/\D/g, '')}" target="_blank" class="py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-center text-[11px] font-extrabold">💬 WA</a>
+                        <button type="button" onclick="editDriver('${d.id}')" class="py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold">✏️ बदल</button>
+                        <button type="button" onclick="deleteDriver('${d.id}')" class="py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-extrabold">🗑️ काढा</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openDriverModal(editId = '') {
+            document.getElementById('drvEditId').value = editId;
+            document.getElementById('driverModalTitle').textContent = editId ? '✏️ ड्रायव्हर माहिती बदला' : '+ नवीन ड्रायव्हर जोडा';
+            if (!editId) {
+                ['drvName', 'drvMobile', 'drvVehicleNo', 'drvRcNo', 'drvLicenseNo', 'drvAadhaar', 'drvInsurance', 'drvAddress'].forEach(id => document.getElementById(id).value = '');
+                document.getElementById('drvCategory').value = 'bike';
+            }
+            document.getElementById('driverModal').classList.remove('hidden');
+        }
+        function closeDriverModal() { document.getElementById('driverModal').classList.add('hidden'); }
+        function editDriver(id) {
+            const d = drivers.find(x => x.id === id);
+            if (!d) return;
+            openDriverModal(id);
+            document.getElementById('drvName').value = d.name || '';
+            document.getElementById('drvMobile').value = d.mobile || '';
+            document.getElementById('drvCategory').value = d.category || 'bike';
+            document.getElementById('drvVehicleNo').value = d.vehicleNo || '';
+            document.getElementById('drvRcNo').value = d.rcNo || '';
+            document.getElementById('drvLicenseNo').value = d.licenseNo || '';
+            document.getElementById('drvAadhaar').value = d.aadhaar || '';
+            document.getElementById('drvInsurance').value = d.insurance || '';
+            document.getElementById('drvAddress').value = d.address || '';
+        }
+        function saveDriver() {
+            const name = document.getElementById('drvName').value.trim();
+            const mobile = document.getElementById('drvMobile').value.trim();
+            if (!name || !/^\d{10}$/.test(mobile)) return showToast('कृपया नाव आणि १० अंकी मोबाईल नंबर टाका.', 'error');
+            const editId = document.getElementById('drvEditId').value;
+            const payload = {
+                name, mobile,
+                category: document.getElementById('drvCategory').value,
+                vehicleNo: document.getElementById('drvVehicleNo').value.trim().toUpperCase(),
+                rcNo: document.getElementById('drvRcNo').value.trim(),
+                licenseNo: document.getElementById('drvLicenseNo').value.trim(),
+                aadhaar: document.getElementById('drvAadhaar').value.trim(),
+                insurance: document.getElementById('drvInsurance').value,
+                address: document.getElementById('drvAddress').value.trim()
+            };
+            if (editId) {
+                const idx = drivers.findIndex(d => d.id === editId);
+                if (idx > -1) drivers[idx] = { ...drivers[idx], ...payload };
+            } else {
+                drivers.push({ id: 'DRV-' + Date.now(), status: 'उपलब्ध', balance: 0, ledger: [], ...payload });
+            }
+            saveJSON(STORAGE_KEYS.DRIVERS, drivers);
+            closeDriverModal();
+            renderDrivers();
+            showToast('ड्रायव्हर माहिती जतन झाली!', 'success');
+        }
+        function cycleDriverStatus(id) {
+            const d = drivers.find(x => x.id === id);
+            if (!d) return;
+            const order = ['उपलब्ध', 'व्यस्त', 'सुट्टीवर'];
+            d.status = order[(order.indexOf(d.status || 'उपलब्ध') + 1) % order.length];
+            saveJSON(STORAGE_KEYS.DRIVERS, drivers);
+            renderDrivers();
+        }
+        function deleteDriver(id) {
+            showGenericConfirm('हा ड्रायव्हर कायमचा काढून टाकायचा का?', () => {
+                drivers = drivers.filter(d => d.id !== id);
+                saveJSON(STORAGE_KEYS.DRIVERS, drivers);
+                renderDrivers();
+                showToast('ड्रायव्हर काढून टाकला.', 'info');
+            });
+        }
+
+        /* =========================================================
+           8. OWNER TAB 3: DRIVER LEDGER & WALLET
+        ========================================================= */
+        function renderLedger() {
+            const list = document.getElementById('ledgerList');
+            if (!drivers.length) {
+                list.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-500 border border-sky-100">खातेवही पाहण्यासाठी आधी ड्रायव्हर जोडा.</div>`;
+                return;
+            }
+            list.innerHTML = drivers.map(d => {
+                const bal = Number(d.balance) || 0;
+                const balColor = bal >= 0 ? 'text-emerald-700' : 'text-rose-700';
+                const balLabel = bal >= 0 ? 'ड्रायव्हरला देणे' : 'कमिशन येणे बाकी';
+                return `
+                <div class="bg-white rounded-2xl border border-sky-100 p-3.5 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-900">${d.name}</h4>
+                            <p class="text-[11px] text-slate-500">${VEHICLE_META[d.category]?.emoji || ''} ${d.vehicleNo || d.mobile}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-extrabold ${balColor}">${bal >= 0 ? '+' : ''}₹${bal}</p>
+                            <p class="text-[10px] font-bold text-slate-500">${balLabel}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        <button type="button" onclick="openLedgerTx('${d.id}','credit')" class="py-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-extrabold">➕ जमा / अ‍ॅडव्हान्स</button>
+                        <button type="button" onclick="openLedgerTx('${d.id}','debit')" class="py-2 rounded-xl bg-amber-50 text-amber-900 text-[11px] font-extrabold">💸 पेमेंट दिले</button>
+                        <button type="button" onclick="shareLedgerWhatsApp('${d.id}')" class="py-2 rounded-xl bg-sky-50 text-sky-900 text-[11px] font-extrabold">📲 WhatsApp हिशोब</button>
+                        <button type="button" onclick="openLedgerHistory('${d.id}')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-extrabold">📜 व्यवहार इतिहास</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openLedgerTx(driverId, type) {
+            document.getElementById('ledgerTxDriverId').value = driverId;
+            document.getElementById('ledgerTxType').value = type;
+            document.getElementById('ledgerTxTitle').textContent = type === 'credit' ? '➕ जमा / अ‍ॅडव्हान्स नोंदवा' : '💸 ड्रायव्हरला पेमेंट दिले';
+            document.getElementById('ledgerTxAmount').value = '';
+            document.getElementById('ledgerTxNote').value = '';
+            document.getElementById('ledgerTxModal').classList.remove('hidden');
+        }
+        function closeLedgerTxModal() { document.getElementById('ledgerTxModal').classList.add('hidden'); }
+        function saveLedgerTx() {
+            const drv = drivers.find(d => d.id === document.getElementById('ledgerTxDriverId').value);
+            const type = document.getElementById('ledgerTxType').value;
+            const amt = Number(document.getElementById('ledgerTxAmount').value);
+            const note = document.getElementById('ledgerTxNote').value.trim() || (type === 'credit' ? 'अ‍ॅडव्हान्स / कमिशन जमा' : 'ड्रायव्हरला पेमेंट दिले');
+            if (!drv || !amt || amt <= 0) return showToast('कृपया योग्य रक्कम टाका.', 'error');
+
+            const delta = type === 'credit' ? amt : -amt;
+            drv.balance = (Number(drv.balance) || 0) + delta;
+            drv.ledger = drv.ledger || [];
+            drv.ledger.unshift({ date: new Date().toLocaleString('mr-IN'), amount: delta, note });
+            saveJSON(STORAGE_KEYS.DRIVERS, drivers);
+            closeLedgerTxModal();
+            renderLedger();
+            AudioEngine.trigger('payment', 'खातेवहीत व्यवहार नोंदवला आहे.');
+            showToast('व्यवहार नोंदवला गेला!', 'success');
+        }
+
+        function shareLedgerWhatsApp(driverId) {
+            const d = drivers.find(x => x.id === driverId);
+            if (!d) return;
+            const bal = Number(d.balance) || 0;
+            const statusLine = bal >= 0
+                ? `✅ *तुम्हाला येणे असलेली रक्कम:* ₹${bal}`
+                : `⚠️ *कंपनीचे कमिशन येणे बाकी:* ₹${Math.abs(bal)}`;
+            const msg = `💰 *खातेवही हिशोब - ${settings.businessName}*\n👤 *ड्रायव्हर:* ${d.name}\n${statusLine}\n\nकृपया हिशोब तपासून घ्या. धन्यवाद! 🙏`;
+            window.open(`https://wa.me/91${d.mobile.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function openLedgerHistory(driverId) {
+            const d = drivers.find(x => x.id === driverId);
+            if (!d) return;
+            document.getElementById('ledgerHistoryTitle').textContent = `📜 ${d.name} - व्यवहार इतिहास`;
+            const list = document.getElementById('ledgerHistoryList');
+            const items = d.ledger || [];
+            list.innerHTML = items.length ? items.map(tx => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                        <p class="font-bold text-slate-800">${tx.note}</p>
+                        <p class="text-[10px] text-slate-400">${tx.date}</p>
+                    </div>
+                    <span class="font-extrabold ${tx.amount >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+                        ${tx.amount >= 0 ? '+' : ''}₹${tx.amount}
+                    </span>
+                </div>
+            `).join('') : `<p class="text-center text-xs text-slate-400 py-6">अद्याप कोणताही व्यवहार नाही.</p>`;
+            document.getElementById('ledgerHistoryModal').classList.remove('hidden');
+        }
+
+        /* =========================================================
+           9. OWNER TAB 4: SETTINGS, LINK, AD & BACKUP
+        ========================================================= */
+        function populateSettingsUI() {
+            document.getElementById('setBusinessName').value = settings.businessName;
+            document.getElementById('setOwnerNumber').value = settings.ownerNumber;
+            document.getElementById('setUpiId').value = settings.upiId || '';
+            document.getElementById('setCommission').value = settings.commissionPct;
+            document.getElementById('setOtpEnabled').checked = !!settings.otpEnabled;
+            document.getElementById('setVoiceEnabled').checked = !!settings.voiceEnabled;
+
+            ['bike', 'rickshaw', 'ape', 'tempo'].forEach(v => {
+                document.getElementById(`rate-${v}-base`).value = settings.rates[v].base;
+                document.getElementById(`rate-${v}-km`).value = settings.rates[v].perKm;
+            });
+            document.getElementById('promoPreview').textContent = buildPromoText();
+        }
+
+        function saveSettingsFromUI() {
+            settings.businessName = document.getElementById('setBusinessName').value.trim() || DEFAULT_SETTINGS.businessName;
+            settings.ownerNumber = document.getElementById('setOwnerNumber').value.trim() || DEFAULT_SETTINGS.ownerNumber;
+            settings.upiId = document.getElementById('setUpiId').value.trim();
+            settings.commissionPct = Number(document.getElementById('setCommission').value) || 10;
+            settings.otpEnabled = document.getElementById('setOtpEnabled').checked;
+            settings.voiceEnabled = document.getElementById('setVoiceEnabled').checked;
+
+            ['bike', 'rickshaw', 'ape', 'tempo'].forEach(v => {
+                settings.rates[v].base = Number(document.getElementById(`rate-${v}-base`).value) || DEFAULT_SETTINGS.rates[v].base;
+                settings.rates[v].perKm = Number(document.getElementById(`rate-${v}-km`).value) || DEFAULT_SETTINGS.rates[v].perKm;
+            });
+
+            saveJSON(STORAGE_KEYS.SETTINGS, settings);
+            refreshBrandingUI();
+            document.getElementById('promoPreview').textContent = buildPromoText();
+            showToast('✅ सर्व सेटिंग्ज सेव्ह झाल्या!', 'success');
+        }
+
+        function changeOwnerPin() {
+            const p = document.getElementById('newPinInput').value.trim();
+            if (!/^\d{4}$/.test(p)) return showToast('कृपया अचूक ४ अंकी PIN टाका.', 'error');
+            ownerPin = p;
+            localStorage.setItem(STORAGE_KEYS.PIN, p);
+            document.getElementById('newPinInput').value = '';
+            showToast('🔑 नवीन सुरक्षा PIN सेव्ह झाला!', 'success');
+        }
+
+        function copyCustomerLink() {
+            const payload = btoa(encodeURIComponent(JSON.stringify({
+                b: settings.businessName,
+                n: settings.ownerNumber,
+                u: settings.upiId,
+                r: settings.rates
+            })));
+            const base = window.location.href.split('?')[0].split('#')[0];
+            copyTextSafe(`${base}?cfg=${payload}`, '🔗 ग्राहक बुकिंग लिंक कॉपी झाली!');
+        }
+
+        function buildPromoText() {
+            return `🚀 *${settings.businessName}* 🚀\n` +
+                `अमळनेर लोकल पार्सल, प्रवासी व मालवाहतूक सेवा! 📦\n\n` +
+                `✅ *आमचे दर (पहिले ३ किमी) व नियम:*\n` +
+                `🏍️ *बाईक:* ₹${settings.rates.bike.base} (पुढे ₹${settings.rates.bike.perKm}/किमी) — _फक्त १ सीट व हेल्मेट सक्तीचे_\n` +
+                `🛺 *ऑटो रिक्षा:* ₹${settings.rates.rickshaw.base} (पुढे ₹${settings.rates.rickshaw.perKm}/किमी) — _कमाल ३ प्रवासी सीट मर्यादा_\n` +
+                `🚐 *अ‍ॅपे टेम्पो:* ₹${settings.rates.ape.base} (पुढे ₹${settings.rates.ape.perKm}/किमी) — _कायद्याने मंजूर (RTO) वजन मर्यादा_\n` +
+                `🚚 *छोटा हत्ती:* ₹${settings.rates.tempo.base} (पुढे ₹${settings.rates.tempo.perKm}/किमी) — _कायद्याने मंजूर (RTO) वजन मर्यादा_\n\n` +
+                `⚠️ _कोणतीही बेकायदेशीर वस्तू किंवा ओव्हरलोडिंग स्वीकारले जाणार नाही._\n\n` +
+                `📞 *कॉल / WhatsApp बुकिंग:* +91 ${settings.ownerNumber}\nआजच नंबर सेव्ह करा! 🙏`;
+        }
+
+        function copyPromoAd() { copyTextSafe(buildPromoText(), '📢 जाहिरात कॉपी झाली!'); }
+        function sharePromoWhatsApp() { window.open(`https://wa.me/?text=${encodeURIComponent(buildPromoText())}`, '_blank'); }
+
+        function exportBackup() {
+            const data = { settings, drivers, bookings, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Yash_Transport_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('💾 बॅकअप डाउनलोड झाला!', 'success');
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.settings) settings = parsed.settings;
+                    if (Array.isArray(parsed.drivers)) drivers = parsed.drivers;
+                    if (Array.isArray(parsed.bookings)) bookings = parsed.bookings;
+                    saveJSON(STORAGE_KEYS.SETTINGS, settings);
+                    saveJSON(STORAGE_KEYS.DRIVERS, drivers);
+                    saveJSON(STORAGE_KEYS.BOOKINGS, bookings);
+                    refreshBrandingUI();
+                    populateSettingsUI();
+                    showToast('✅ बॅकअप यशस्वीरित्या रिस्टोअर झाला!', 'success');
+                } catch (err) {
+                    showToast('चुकीची बॅकअप फाईल!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /* =========================================================
+           10. INITIALIZATION & SOUND TOGGLE
+        ========================================================= */
+        function toggleSound() {
+            settings.voiceEnabled = !settings.voiceEnabled;
+            saveJSON(STORAGE_KEYS.SETTINGS, settings);
+            updateSoundIcon();
+            showToast(settings.voiceEnabled ? '🔊 आवाज व व्हाईस अलर्ट चालू' : '🔇 आवाज बंद केला आहे', 'info');
+        }
+
+        function updateSoundIcon() {
+            document.getElementById('soundToggleBtn').textContent = settings.voiceEnabled ? '🔊' : '🔇';
+        }
+
+        function refreshBrandingUI() {
+            document.getElementById('headerBusinessName').textContent = settings.businessName;
+            document.getElementById('footerBusinessName').textContent = `${settings.businessName} • अमळनेर`;
+            document.title = `${settings.businessName} - अमळनेर`;
+            ['bike', 'rickshaw', 'ape', 'tempo'].forEach(v => {
+                document.getElementById(`badge-${v}`).textContent = `₹${settings.rates[v].base} पासून`;
+            });
+            updateSoundIcon();
+            updateFareUI();
+            selectPayment(selectedPayment);
+        }
+
+        window.onload = function () {
+            applySharedUrlConfig();
+            renderLocationChips();
+            refreshBrandingUI();
+            selectVehicle('bike');
+        };
+    </script>
+</body>
+</html>
