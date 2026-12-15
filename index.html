@@ -8,12 +8,10 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --primary: #0f4c81;
       --primary-dark: #093256;
-      --accent: #f59e0b;
       --whatsapp: #16a34a;
       --bg: #f1f5f9;
       --card: #ffffff;
@@ -25,14 +23,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Devanagari', sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
-    /* Header */
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
       padding: 16px;
       position: sticky;
       top: 0;
-      z-index: 1000;
+      z-index: 100;
       box-shadow: 0 2px 10px rgba(0,0,0,0.15);
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: auto; }
@@ -45,26 +42,6 @@
       padding: 6px 12px;
       border-radius: 8px;
       font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    /* Install Banner */
-    #installBanner {
-      display: none;
-      background: #fef3c7;
-      border-bottom: 1px solid #fcd34d;
-      padding: 10px 16px;
-      text-align: center;
-      font-size: 0.85rem;
-    }
-    #installBanner button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 5px 12px;
-      border-radius: 6px;
-      margin-left: 8px;
-      font-weight: 600;
       cursor: pointer;
     }
 
@@ -109,7 +86,7 @@
     /* Form Controls */
     .form-group { margin-bottom: 12px; }
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
-    input, select, textarea {
+    input, select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
@@ -117,9 +94,8 @@
       font-size: 0.95rem;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    input:focus, select:focus { border-color: var(--primary); }
 
-    /* Quick Landmarks */
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .chip {
       background: #e2e8f0;
@@ -130,70 +106,70 @@
       cursor: pointer;
       color: #1e293b;
     }
-    .chip:hover { background: #cbd5e1; }
 
-    /* Compact Map Action Row */
-    .map-action-row {
+    /* GPS & Map Buttons */
+    .gps-row {
       display: flex;
       gap: 8px;
-      margin: 10px 0 12px;
+      margin-top: 8px;
     }
-    .map-action-btn {
+    .gps-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .map-toggle-btn {
       flex: 1;
       padding: 8px 10px;
       border-radius: 9px;
       border: 1px solid #93c5fd;
       background: #eff6ff;
       color: #1e40af;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      text-align: center;
-      text-decoration: none;
     }
-    .map-action-btn.gmaps {
-      border-color: #86efac;
-      background: #f0fdf4;
-      color: #166534;
+    .gps-status {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 5px;
     }
 
-    /* Collapsible Map Drawer */
-    #mapDrawer {
-      background: #f8fafc;
+    .map-box {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
+      border-radius: 10px;
+      overflow: hidden;
       margin-bottom: 12px;
+      background: #f8fafc;
     }
-    .map-toolbar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .map-mode-btn {
-      flex: 1;
-      padding: 6px 8px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .map-mode-btn.active-pickup { background: #dcfce7; border-color: #16a34a; color: #166534; }
-    .map-mode-btn.active-drop { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
-    #bookingMap {
-      height: 210px;
+    .map-box iframe {
       width: 100%;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      z-index: 1;
+      height: 220px;
+      border: 0;
+      display: block;
     }
-    .map-hint {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 6px;
+    .map-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      background: #e2e8f0;
+    }
+    .map-bar button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
     }
 
     /* Fare Box */
@@ -224,7 +200,6 @@
       text-decoration: none;
     }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
     .btn-whatsapp { background: var(--whatsapp); color: #fff; margin-top: 10px; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); margin-top: 8px; }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; width: auto; }
@@ -235,7 +210,7 @@
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.6);
-      z-index: 2000;
+      z-index: 200;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -260,7 +235,7 @@
       font-weight: 700;
     }
 
-    /* Admin Tabs */
+    /* Admin */
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
       flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border);
@@ -292,14 +267,9 @@
         <h1>यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस</h1>
         <p>📍 अमळनेर | प्रवासी व मालवाहतूक सेवा</p>
       </div>
-      <button class="admin-btn" id="toggleAdminBtn" onclick="handleAdminButton()">🔒 अ‍ॅडमिन</button>
+      <button class="admin-btn" onclick="handleAdminButton()">🔒 अ‍ॅडमिन</button>
     </div>
   </header>
-
-  <div id="installBanner">
-    हे अ‍ॅप मोबाईलवर इन्स्टॉल करा:
-    <button id="installAppBtn">Install App</button>
-  </div>
 
   <!-- ग्राहक बुकिंग विभाग -->
   <main class="container" id="customerView">
@@ -324,42 +294,37 @@
 
         <div class="form-group">
           <label for="pickupLoc">पिकअप ठिकाण (कोठून) *</label>
-          <input type="text" id="pickupLoc" placeholder="पिकअप पत्ता टाका" oninput="clearCoords('pickup')" />
+          <input type="text" id="pickupLoc" placeholder="पिकअप पत्ता टाका किंवा GPS वापरा" oninput="clearGpsCoords()" onchange="refreshEmbedMap()" />
           <div class="chips">
-            <button type="button" class="chip" onclick="setLoc('pickupLoc', 'स्टेशन रोड, अमळनेर', 21.0445, 75.0592)">स्टेशन रोड</button>
-            <button type="button" class="chip" onclick="setLoc('pickupLoc', 'प्रताप कॉलेज रोड, अमळनेर', 21.0468, 75.0665)">प्रताप कॉलेज रोड</button>
-            <button type="button" class="chip" onclick="setLoc('pickupLoc', 'साने नगर, अमळनेर', 21.0365, 75.0640)">साने नगर</button>
-            <button type="button" class="chip" onclick="setLoc('pickupLoc', 'बस स्टँड, अमळनेर', 21.0412, 75.0618)">बस स्टँड</button>
+            <button type="button" class="chip" onclick="setLoc('pickupLoc', 'स्टेशन रोड, अमळनेर')">स्टेशन रोड</button>
+            <button type="button" class="chip" onclick="setLoc('pickupLoc', 'प्रताप कॉलेज रोड, अमळनेर')">प्रताप कॉलेज रोड</button>
+            <button type="button" class="chip" onclick="setLoc('pickupLoc', 'साने नगर, अमळनेर')">साने नगर</button>
+            <button type="button" class="chip" onclick="setLoc('pickupLoc', 'बस स्टँड, अमळनेर')">बस स्टँड</button>
           </div>
+          <div class="gps-row">
+            <button type="button" class="gps-btn" onclick="requestUserGPS(true)">📍 माझे लोकेशन (GPS)</button>
+            <button type="button" class="map-toggle-btn" id="toggleMapBtn" onclick="toggleEmbedMap()">🗺️ नकाशा पहा</button>
+          </div>
+          <div class="gps-status" id="gpsStatusText"></div>
+        </div>
+
+        <div id="embedMapBox" class="map-box hidden">
+          <div class="map-bar">
+            <span>📍 अमळनेर मार्ग नकाशा</span>
+            <button type="button" onclick="refreshEmbedMap()">🔄 नकाशा अपडेट करा</button>
+          </div>
+          <iframe id="gmapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
         </div>
 
         <div class="form-group">
           <label for="dropLoc">सोडण्याचे ठिकाण (कोठे) *</label>
-          <input type="text" id="dropLoc" placeholder="गंतव्य पत्ता टाका" oninput="clearCoords('drop')" />
+          <input type="text" id="dropLoc" placeholder="गंतव्य पत्ता टाका" onchange="refreshEmbedMap()" />
           <div class="chips">
-            <button type="button" class="chip" onclick="setLoc('dropLoc', 'स्टेशन रोड, अमळनेर', 21.0445, 75.0592)">स्टेशन रोड</button>
-            <button type="button" class="chip" onclick="setLoc('dropLoc', 'मंगळ ग्रह मंदिर, अमळनेर', 21.0308, 75.0545)">मंगळ ग्रह मंदिर</button>
-            <button type="button" class="chip" onclick="setLoc('dropLoc', 'साने नगर, अमळनेर', 21.0365, 75.0640)">साने नगर</button>
-            <button type="button" class="chip" onclick="setLoc('dropLoc', 'दगडी दरवाजा, अमळनेर', 21.0398, 75.0682)">दगडी दरवाजा</button>
+            <button type="button" class="chip" onclick="setLoc('dropLoc', 'स्टेशन रोड, अमळनेर')">स्टेशन रोड</button>
+            <button type="button" class="chip" onclick="setLoc('dropLoc', 'मंगळ ग्रह मंदिर, अमळनेर')">मंगळ ग्रह मंदिर</button>
+            <button type="button" class="chip" onclick="setLoc('dropLoc', 'साने नगर, अमळनेर')">साने नगर</button>
+            <button type="button" class="chip" onclick="setLoc('dropLoc', 'दगडी दरवाजा, अमळनेर')">दगडी दरवाजा</button>
           </div>
-        </div>
-
-        <!-- ऐच्छिक नकाशा बटणे -->
-        <div class="map-action-row">
-          <button type="button" class="map-action-btn" onclick="toggleMapDrawer()">🗺️ नकाशावर पिन लावा</button>
-          <button type="button" class="map-action-btn gmaps" onclick="openGoogleMapsRoute()">🧭 Google Maps वर मार्ग पहा</button>
-        </div>
-
-        <!-- लपवलेला नकाशा विभाग (बटण दाबल्यावरच उघडेल) -->
-        <div id="mapDrawer" class="hidden">
-          <div class="map-toolbar">
-            <button type="button" id="modePickupBtn" class="map-mode-btn active-pickup" onclick="setPinMode('pickup')">🟢 पिकअप</button>
-            <button type="button" id="modeDropBtn" class="map-mode-btn" onclick="setPinMode('drop')">🔴 ड्रॉप</button>
-            <button type="button" class="map-mode-btn" onclick="useCurrentGPS()">📍 माझे लोकेशन</button>
-            <button type="button" class="map-mode-btn" onclick="toggleMapDrawer()">✖ बंद</button>
-          </div>
-          <div id="bookingMap"></div>
-          <div class="map-hint" id="mapStatusText">नकाशावर बोट ठेवून पिकअप किंवा ड्रॉप ठिकाण निवडा.</div>
         </div>
 
         <div class="form-group">
@@ -389,8 +354,7 @@
         <p style="font-size:0.85rem; color:var(--muted);">बुकिंग आयडी: <strong id="confBookingId"></strong></p>
       </div>
       <div id="confSummary" style="background:#f8fafc; padding:12px; border-radius:10px; font-size:0.9rem; line-height:1.6; border:1px solid #e2e8f0;"></div>
-      <a id="whatsappSendLink" href="#" target="_blank" class="btn btn-whatsapp">📲 WhatsApp वर बुकिंग तपशील पाठवा</a>
-      <a id="confMapLink" href="#" target="_blank" class="btn btn-outline">🧭 Google Maps वर मार्ग उघडा</a>
+      <a id="whatsappSendLink" href="#" class="btn btn-whatsapp">📲 WhatsApp वर बुकिंग तपशील पाठवा</a>
       <button class="btn btn-outline" onclick="resetForm()">नवीन बुकिंग करा</button>
     </div>
   </main>
@@ -408,12 +372,10 @@
         <button class="tab-btn" id="tabSettingsBtn" onclick="switchAdminTab('settings')">💰 दर व सेटिंग्ज</button>
       </div>
 
-      <!-- टॅब १: बुकिंग यादी -->
       <div id="adminBookingsTab">
         <div id="bookingsList"></div>
       </div>
 
-      <!-- टॅब २: दर व सेटिंग्ज -->
       <div id="adminSettingsTab" class="hidden">
         <div class="form-group">
           <label>डिस्पॅच WhatsApp नंबर (91 सह, उदा. 919823012345)</label>
@@ -429,7 +391,7 @@
     </div>
   </section>
 
-  <!-- OTP पडताळणी Modal -->
+  <!-- OTP Modal -->
   <div class="modal-backdrop" id="otpModal">
     <div class="modal">
       <h3 style="margin-bottom:6px; color:var(--primary-dark);">📱 मोबाईल नंबर पडताळणी (OTP)</h3>
@@ -456,7 +418,6 @@
     </div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const DEFAULT_CONFIG = {
       whatsappNumber: "919999999999",
@@ -474,195 +435,94 @@
     let selectedVehicle = "auto";
     let currentOtp = null;
     let pendingBooking = null;
+    let userGpsCoords = null;
 
-    /* Map State */
-    const AMALNER_CENTER = [21.0418, 75.0630];
-    let map = null;
-    let pinMode = "pickup";
-    let pickupCoords = null;
-    let dropCoords = null;
-    let pickupMarker = null;
-    let dropMarker = null;
-    let routeLine = null;
-
-    function toggleMapDrawer() {
-      const drawer = document.getElementById("mapDrawer");
-      const isHidden = drawer.classList.contains("hidden");
-      if (isHidden) {
-        drawer.classList.remove("hidden");
-        if (!map) {
-          initMap();
-        } else {
-          setTimeout(() => map.invalidateSize(), 150);
-        }
-      } else {
-        drawer.classList.add("hidden");
-      }
-    }
-
-    function initMap() {
-      if (typeof L === "undefined") {
-        document.getElementById("bookingMap").innerHTML = "<p style='padding:20px;text-align:center;color:#64748b;'>नकाशा लोड होण्यासाठी इंटरनेट सुरू ठेवा.</p>";
-        return;
-      }
-      map = L.map("bookingMap").setView(AMALNER_CENTER, 14);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "© OpenStreetMap"
-      }).addTo(map);
-
-      if (pickupCoords) placeMarker("pickup", pickupCoords.lat, pickupCoords.lng);
-      if (dropCoords) placeMarker("drop", dropCoords.lat, dropCoords.lng);
-      drawRouteIfReady();
-
-      map.on("click", function (e) {
-        applyMapPoint(pinMode, e.latlng.lat, e.latlng.lng, null);
-      });
-    }
-
-    function setPinMode(mode) {
-      pinMode = mode;
-      document.getElementById("modePickupBtn").classList.toggle("active-pickup", mode === "pickup");
-      document.getElementById("modeDropBtn").classList.toggle("active-drop", mode === "drop");
-      document.getElementById("mapStatusText").innerText = mode === "pickup"
-        ? "🟢 पिकअप मोड: नकाशावर पिकअप ठिकाणावर टच करा."
-        : "🔴 ड्रॉप मोड: नकाशावर सोडण्याच्या ठिकाणावर टच करा.";
-    }
-
-    function createPinIcon(emoji) {
-      return L.divIcon({
-        html: `<div style="font-size:24px;line-height:24px;">${emoji}</div>`,
-        className: "",
-        iconSize: [24, 24],
-        iconAnchor: [12, 12]
-      });
-    }
-
-    function placeMarker(type, lat, lng) {
-      if (!map) return;
-      if (type === "pickup") {
-        if (pickupMarker) map.removeLayer(pickupMarker);
-        pickupMarker = L.marker([lat, lng], { icon: createPinIcon("🟢") }).addTo(map).bindPopup("पिकअप");
-      } else {
-        if (dropMarker) map.removeLayer(dropMarker);
-        dropMarker = L.marker([lat, lng], { icon: createPinIcon("🔴") }).addTo(map).bindPopup("ड्रॉप");
-      }
-    }
-
-    function drawRouteIfReady() {
-      if (!map || !pickupCoords || !dropCoords) return;
-      if (routeLine) map.removeLayer(routeLine);
-      routeLine = L.polyline([[pickupCoords.lat, pickupCoords.lng], [dropCoords.lat, dropCoords.lng]], {
-        color: "#0f4c81",
-        weight: 4,
-        dashArray: "6, 6"
-      }).addTo(map);
-      map.fitBounds(routeLine.getBounds(), { padding: [25, 25] });
-    }
-
-    function applyMapPoint(type, lat, lng, knownLabel) {
-      const fallbackText = knownLabel || `अमळनेर (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-      if (type === "pickup") {
-        pickupCoords = { lat, lng };
-        document.getElementById("pickupLoc").value = fallbackText;
-        placeMarker("pickup", lat, lng);
-        if (!knownLabel) reverseLookup(lat, lng, "pickupLoc");
-        setPinMode("drop");
-      } else {
-        dropCoords = { lat, lng };
-        document.getElementById("dropLoc").value = fallbackText;
-        placeMarker("drop", lat, lng);
-        if (!knownLabel) reverseLookup(lat, lng, "dropLoc");
-      }
-
-      if (pickupCoords && dropCoords) {
-        drawRouteIfReady();
-        const km = calcDistanceKm(pickupCoords.lat, pickupCoords.lng, dropCoords.lat, dropCoords.lng);
-        document.getElementById("distanceKm").value = km;
-        updateFare();
-        document.getElementById("mapStatusText").innerText = `✅ नकाशावरून अंदाजे अंतर: ${km} किमी`;
-      }
-    }
-
-    function reverseLookup(lat, lng, inputId) {
-      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=mr`)
-        .then(res => res.json())
-        .then(data => {
-          if (data && data.display_name) {
-            const shortName = data.display_name.split(",").slice(0, 3).join(", ");
-            document.getElementById(inputId).value = shortName;
-          }
-        })
-        .catch(() => {});
-    }
-
-    function setLoc(fieldId, text, lat, lng) {
-      document.getElementById(fieldId).value = text;
-      const type = fieldId === "pickupLoc" ? "pickup" : "drop";
-      if (lat && lng) {
-        if (type === "pickup") pickupCoords = { lat, lng };
-        else dropCoords = { lat, lng };
-        if (map) {
-          placeMarker(type, lat, lng);
-          drawRouteIfReady();
-        }
-        if (pickupCoords && dropCoords) {
-          const km = calcDistanceKm(pickupCoords.lat, pickupCoords.lng, dropCoords.lat, dropCoords.lng);
-          document.getElementById("distanceKm").value = km;
-          updateFare();
-        }
-      }
-    }
-
-    function clearCoords(type) {
-      if (type === "pickup") pickupCoords = null;
-      else dropCoords = null;
-    }
-
-    function useCurrentGPS() {
+    /* GPS Location Permission & Fetch */
+    function requestUserGPS(fillPickup) {
+      const statusEl = document.getElementById("gpsStatusText");
       if (!navigator.geolocation) {
-        alert("तुमच्या फोनमध्ये GPS उपलब्ध नाही. कृपया नकाशावर बोट ठेवून निवडा.");
+        statusEl.innerText = "⚠️ या डिव्हाइसवर GPS उपलब्ध नाही.";
         return;
       }
-      document.getElementById("mapStatusText").innerText = "📡 लोकेशन शोधत आहे...";
+      if (fillPickup) {
+        statusEl.innerText = "📡 तुमचे सध्याचे लोकेशन शोधत आहे...";
+      }
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
-          if (map) map.setView([lat, lng], 16);
-          applyMapPoint(pinMode, lat, lng, null);
+          userGpsCoords = { lat, lng };
+          statusEl.innerText = `✅ GPS लोकेशन मिळाले (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+
+          if (fillPickup) {
+            const pickupInput = document.getElementById("pickupLoc");
+            pickupInput.value = `सध्याचे लोकेशन (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=mr`)
+              .then(r => r.json())
+              .then(data => {
+                if (data && data.display_name) {
+                  pickupInput.value = data.display_name.split(",").slice(0, 3).join(", ");
+                  refreshEmbedMap();
+                }
+              })
+              .catch(() => {});
+            refreshEmbedMap();
+          }
         },
-        () => {
-          alert("लोकेशन मिळू शकले नाही. फोन Settings मधून Location परवानगी तपासा किंवा नकाशावर टच करा.");
+        (err) => {
+          if (fillPickup) {
+            statusEl.innerText = "⚠️ लोकेशन परवानगी नाकारली गेली किंवा GPS बंद आहे. मोबाईलचे Location (GPS) चालू करा.";
+          }
         },
-        { enableHighAccuracy: true, timeout: 8000 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     }
 
-    function openGoogleMapsRoute() {
-      const pickup = document.getElementById("pickupLoc").value.trim();
-      const drop = document.getElementById("dropLoc").value.trim();
-      if (!pickup && !drop) {
-        window.open("https://www.google.com/maps/search/?api=1&query=Amalner+Maharashtra", "_blank");
-        return;
-      }
-      const origin = pickupCoords ? `${pickupCoords.lat},${pickupCoords.lng}` : encodeURIComponent((pickup || "Amalner") + ", Amalner");
-      const dest = dropCoords ? `${dropCoords.lat},${dropCoords.lng}` : encodeURIComponent((drop || "Amalner") + ", Amalner");
-      const url = pickup && drop
-        ? `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}`
-        : `https://www.google.com/maps/search/?api=1&query=${origin || dest}`;
-      window.open(url, "_blank");
+    function clearGpsCoords() {
+      userGpsCoords = null;
     }
 
-    function calcDistanceKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return Math.max(1, Math.round(R * c * 1.25 * 10) / 10);
+    function toggleEmbedMap() {
+      const box = document.getElementById("embedMapBox");
+      const btn = document.getElementById("toggleMapBtn");
+      const isHidden = box.classList.contains("hidden");
+      if (isHidden) {
+        box.classList.remove("hidden");
+        btn.innerText = "✖ नकाशा बंद करा";
+        refreshEmbedMap();
+      } else {
+        box.classList.add("hidden");
+        btn.innerText = "🗺️ नकाशा पहा";
+      }
+    }
+
+    function refreshEmbedMap() {
+      const box = document.getElementById("embedMapBox");
+      if (box.classList.contains("hidden")) return;
+      const pickup = document.getElementById("pickupLoc").value.trim();
+      const drop = document.getElementById("dropLoc").value.trim();
+      const frame = document.getElementById("gmapFrame");
+
+      const originParam = userGpsCoords
+        ? `${userGpsCoords.lat},${userGpsCoords.lng}`
+        : (pickup ? encodeURIComponent(pickup + ", Amalner") : "");
+
+      if (originParam && drop) {
+        frame.src = `https://maps.google.com/maps?saddr=${originParam}&daddr=${encodeURIComponent(drop + ", Amalner")}&output=embed`;
+      } else if (userGpsCoords) {
+        frame.src = `https://maps.google.com/maps?q=${userGpsCoords.lat},${userGpsCoords.lng}&z=16&output=embed`;
+      } else if (pickup || drop) {
+        const place = pickup || drop;
+        frame.src = `https://maps.google.com/maps?q=${encodeURIComponent(place + ", Amalner")}&z=15&output=embed`;
+      } else {
+        frame.src = `https://maps.google.com/maps?q=Amalner,Maharashtra&z=14&output=embed`;
+      }
+    }
+
+    function setLoc(fieldId, text) {
+      if (fieldId === "pickupLoc") userGpsCoords = null;
+      document.getElementById(fieldId).value = text;
+      refreshEmbedMap();
     }
 
     function renderVehicles() {
@@ -714,9 +574,10 @@
         return;
       }
 
-      const origin = pickupCoords ? `${pickupCoords.lat},${pickupCoords.lng}` : encodeURIComponent(pickup + ", Amalner");
-      const dest = dropCoords ? `${dropCoords.lat},${dropCoords.lng}` : encodeURIComponent(drop + ", Amalner");
-      const routeMapUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}`;
+      const originParam = userGpsCoords
+        ? `${userGpsCoords.lat},${userGpsCoords.lng}`
+        : encodeURIComponent(pickup + ", Amalner");
+      const routeMapUrl = `https://www.google.com/maps/dir/?api=1&origin=${originParam}&destination=${encodeURIComponent(drop + ", Amalner")}`;
 
       const fare = updateFare();
       pendingBooking = {
@@ -776,9 +637,8 @@
         `Google Maps मार्ग: ${pendingBooking.mapLink}\n` +
         `सूचना: ${pendingBooking.notes}`;
 
-      const waUrl = `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(waMsg)}`;
+      const waUrl = `https://api.whatsapp.com/send?phone=${config.whatsappNumber}&text=${encodeURIComponent(waMsg)}`;
       document.getElementById("whatsappSendLink").href = waUrl;
-      document.getElementById("confMapLink").href = pendingBooking.mapLink;
     }
 
     function resetForm() {
@@ -787,20 +647,11 @@
       document.getElementById("pickupLoc").value = "";
       document.getElementById("dropLoc").value = "";
       document.getElementById("tripNotes").value = "";
-      pickupCoords = null;
-      dropCoords = null;
-      if (map) {
-        if (pickupMarker) map.removeLayer(pickupMarker);
-        if (dropMarker) map.removeLayer(dropMarker);
-        if (routeLine) map.removeLayer(routeLine);
-        map.setView(AMALNER_CENTER, 14);
-      }
-      setPinMode("pickup");
+      userGpsCoords = null;
       document.getElementById("confirmationSection").classList.add("hidden");
       document.getElementById("bookingFormSection").classList.remove("hidden");
     }
 
-    /* Admin Controls */
     function handleAdminButton() {
       document.getElementById("adminPinInput").value = "";
       document.getElementById("pinModal").style.display = "flex";
@@ -841,7 +692,6 @@
       }
       list.innerHTML = bookings.map((b, idx) => {
         const custWaMsg = `नमस्कार ${b.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस (अमळनेर) तर्फे तुमचे बुकिंग (${b.id} - ${b.vehicleName}) कन्फर्म झाले आहे. गाडी लवकरच ${b.pickup} येथे पोहोचेल.`;
-        const mapBtn = b.mapLink ? `<a href="${b.mapLink}" target="_blank" class="mini-btn" style="background:#7c3aed;">🗺️ मॅप</a>` : "";
         return `
           <div class="booking-item">
             <div class="booking-header">
@@ -858,9 +708,8 @@
                 <option ${b.status === "पूर्ण (Completed)" ? "selected" : ""}>पूर्ण (Completed)</option>
                 <option ${b.status === "रद्द (Cancelled)" ? "selected" : ""}>रद्द (Cancelled)</option>
               </select>
-              ${mapBtn}
               <a href="tel:+91${b.customerPhone}" class="mini-btn" style="background:#0284c7;">📞 कॉल</a>
-              <a href="https://wa.me/91${b.customerPhone}?text=${encodeURIComponent(custWaMsg)}" target="_blank" class="mini-btn" style="background:#16a34a;">💬 WhatsApp</a>
+              <a href="https://api.whatsapp.com/send?phone=91${b.customerPhone}&text=${encodeURIComponent(custWaMsg)}" class="mini-btn" style="background:#16a34a;">💬 WhatsApp</a>
               <button class="mini-btn" style="background:#dc2626;" onclick="deleteBooking(${idx})">🗑️</button>
             </div>
           </div>
@@ -933,22 +782,6 @@
       document.getElementById(id).style.display = "none";
     }
 
-    /* PWA Install Prompt & Service Worker */
-    let deferredPrompt;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById("installBanner").style.display = "block";
-    });
-
-    document.getElementById("installAppBtn").addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById("installBanner").style.display = "none";
-    });
-
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -957,6 +790,9 @@
 
     renderVehicles();
     updateFare();
+    window.addEventListener("load", () => {
+      requestUserGPS(false);
+    });
   </script>
 </body>
 </html>
