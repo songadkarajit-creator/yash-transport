@@ -525,6 +525,60 @@
     let userGpsCoords = null;
     let editingDriverIdx = -1;
 
+    /* Mobile Back Button (History) Navigation Handler */
+    function pushNavState(viewName) {
+      if (!history.state || history.state.appView !== viewName) {
+        history.pushState({ appView: viewName }, "");
+      }
+    }
+
+    function hideModalUI(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    function closeMapUI() {
+      document.getElementById("embedMapBox").classList.add("hidden");
+      document.getElementById("toggleMapBtn").innerText = "🗺️ नकाशा पहा";
+    }
+
+    function exitAdminUI() {
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("customerView").classList.remove("hidden");
+      renderVehicles();
+      updateFare();
+    }
+
+    function resetFormUI() {
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("pickupLoc").value = "";
+      document.getElementById("dropLoc").value = "";
+      document.getElementById("tripNotes").value = "";
+      userGpsCoords = null;
+      document.getElementById("confirmationSection").classList.add("hidden");
+      document.getElementById("bookingFormSection").classList.remove("hidden");
+    }
+
+    window.addEventListener("popstate", () => {
+      const pinModal = document.getElementById("pinModal");
+      const otpModal = document.getElementById("otpModal");
+      const mapBox = document.getElementById("embedMapBox");
+      const adminView = document.getElementById("adminView");
+      const confSection = document.getElementById("confirmationSection");
+
+      if (pinModal.style.display === "flex") {
+        hideModalUI("pinModal");
+      } else if (otpModal.style.display === "flex") {
+        hideModalUI("otpModal");
+      } else if (!mapBox.classList.contains("hidden")) {
+        closeMapUI();
+      } else if (!adminView.classList.contains("hidden")) {
+        exitAdminUI();
+      } else if (!confSection.classList.contains("hidden")) {
+        resetFormUI();
+      }
+    });
+
     /* GPS Location Permission & Fetch */
     function requestUserGPS(fillPickup) {
       const statusEl = document.getElementById("gpsStatusText");
@@ -577,10 +631,11 @@
       if (isHidden) {
         box.classList.remove("hidden");
         btn.innerText = "✖ नकाशा बंद करा";
+        pushNavState("map");
         refreshEmbedMap();
       } else {
-        box.classList.add("hidden");
-        btn.innerText = "🗺️ नकाशा पहा";
+        closeMapUI();
+        if (history.state && history.state.appView === "map") history.back();
       }
     }
 
@@ -690,6 +745,7 @@
       document.getElementById("generatedOtpHint").innerText = `तुमचा पडताळणी OTP: ${currentOtp}`;
       document.getElementById("otpInput").value = "";
       document.getElementById("otpModal").style.display = "flex";
+      pushNavState("otpModal");
     }
 
     function verifyOtpAndBook() {
@@ -699,13 +755,14 @@
         return;
       }
 
-      closeModal("otpModal");
+      hideModalUI("otpModal");
       bookings.unshift(pendingBooking);
       localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
 
       document.getElementById("bookingFormSection").classList.add("hidden");
       document.getElementById("confirmationSection").classList.remove("hidden");
       document.getElementById("confBookingId").innerText = pendingBooking.id;
+      history.replaceState({ appView: "confirmation" }, "");
 
       document.getElementById("confSummary").innerHTML = `
         <strong>वाहन:</strong> ${pendingBooking.vehicleName}<br/>
@@ -731,20 +788,16 @@
     }
 
     function resetForm() {
-      document.getElementById("custName").value = "";
-      document.getElementById("custPhone").value = "";
-      document.getElementById("pickupLoc").value = "";
-      document.getElementById("dropLoc").value = "";
-      document.getElementById("tripNotes").value = "";
-      userGpsCoords = null;
-      document.getElementById("confirmationSection").classList.add("hidden");
-      document.getElementById("bookingFormSection").classList.remove("hidden");
+      resetFormUI();
+      if (history.state && history.state.appView === "confirmation") history.back();
     }
 
     /* Admin Controls */
     function handleAdminButton() {
+      if (!document.getElementById("adminView").classList.contains("hidden")) return;
       document.getElementById("adminPinInput").value = "";
       document.getElementById("pinModal").style.display = "flex";
+      pushNavState("pinModal");
     }
 
     function verifyAdminPin() {
@@ -753,19 +806,18 @@
         alert("चुकीचा अ‍ॅडमिन पिन!");
         return;
       }
-      closeModal("pinModal");
+      hideModalUI("pinModal");
       document.getElementById("customerView").classList.add("hidden");
       document.getElementById("adminView").classList.remove("hidden");
+      history.replaceState({ appView: "admin" }, "");
       renderAdminBookings();
       renderDrivers();
       loadAdminSettings();
     }
 
     function exitAdmin() {
-      document.getElementById("adminView").classList.add("hidden");
-      document.getElementById("customerView").classList.remove("hidden");
-      renderVehicles();
-      updateFare();
+      exitAdminUI();
+      if (history.state && history.state.appView === "admin") history.back();
     }
 
     function switchAdminTab(tab) {
@@ -1005,7 +1057,8 @@
     }
 
     function closeModal(id) {
-      document.getElementById(id).style.display = "none";
+      hideModalUI(id);
+      if (history.state && history.state.appView === id) history.back();
     }
 
     if ("serviceWorker" in navigator) {
