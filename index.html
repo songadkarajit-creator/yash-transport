@@ -84,17 +84,20 @@
     }
 
     /* Form Controls */
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
-    input, select {
+    .form-group { margin-bottom: 11px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 9px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       outline: none;
+      background: #fff;
     }
-    input:focus, select:focus { border-color: var(--primary); }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .chip {
@@ -202,7 +205,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-whatsapp { background: var(--whatsapp); color: #fff; margin-top: 10px; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); margin-top: 8px; }
-    .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; width: auto; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; width: auto; border-radius: 7px; border: none; cursor: pointer; }
 
     /* Modal */
     .modal-backdrop {
@@ -236,25 +239,43 @@
     }
 
     /* Admin */
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
     .tab-btn {
-      flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--border);
-      background: #fff; font-weight: 600; cursor: pointer;
+      flex: 1; padding: 9px 6px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; font-weight: 600; font-size: 0.82rem; cursor: pointer;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .booking-item {
+    .booking-item, .driver-item {
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 10px;
       background: #f8fafc;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      line-height: 1.5;
     }
     .booking-header { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+    .driver-form-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .doc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.8rem;
+      color: #334155;
+    }
     .admin-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
     .mini-btn {
       padding: 5px 9px; border-radius: 6px; font-size: 0.78rem; text-decoration: none;
-      color: #fff; border: none; cursor: pointer; font-weight: 600;
+      color: #fff; border: none; cursor: pointer; font-weight: 600; display: inline-block;
     }
     .hidden { display: none !important; }
   </style>
@@ -369,13 +390,78 @@
 
       <div class="tabs">
         <button class="tab-btn active" id="tabBookingsBtn" onclick="switchAdminTab('bookings')">📋 बुकिंग यादी</button>
+        <button class="tab-btn" id="tabDriversBtn" onclick="switchAdminTab('drivers')">🧑‍✈️ ड्रायव्हर यादी</button>
         <button class="tab-btn" id="tabSettingsBtn" onclick="switchAdminTab('settings')">💰 दर व सेटिंग्ज</button>
       </div>
 
+      <!-- टॅब १: बुकिंग यादी -->
       <div id="adminBookingsTab">
         <div id="bookingsList"></div>
       </div>
 
+      <!-- टॅब २: ड्रायव्हर नोंदणी व यादी -->
+      <div id="adminDriversTab" class="hidden">
+        <div class="driver-form-box">
+          <div style="font-weight:700; color:var(--primary-dark); margin-bottom:8px;" id="driverFormTitle">➕ नवीन ड्रायव्हर जोडा</div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>ड्रायव्हरचे पूर्ण नाव *</label>
+              <input type="text" id="drvName" placeholder="उदा. संतोष पाटील" />
+            </div>
+            <div class="form-group">
+              <label>मोबाईल नंबर *</label>
+              <input type="tel" id="drvPhone" maxlength="10" placeholder="१० अंकी नंबर" />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>वाहनाचा प्रकार *</label>
+              <select id="drvVehicleType">
+                <option value="बाईक (Bike)">बाईक (Bike)</option>
+                <option value="ऑटो-रिक्षा (Auto)" selected>ऑटो-रिक्षा (Auto)</option>
+                <option value="अ‍ॅपे (Ape)">अ‍ॅपे (Ape)</option>
+                <option value="छोटा हत्ती (Chhota Hathi)">छोटा हत्ती (Chhota Hathi)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>गाडी नंबर (Vehicle No.) *</label>
+              <input type="text" id="drvVehicleNo" placeholder="उदा. MH-19-AB-1234" style="text-transform:uppercase;" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>पूर्ण पत्ता *</label>
+            <input type="text" id="drvAddress" placeholder="उदा. साने नगर, अमळनेर" />
+          </div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>आधार नंबर (Aadhaar No.)</label>
+              <input type="tel" id="drvAadhaar" maxlength="12" placeholder="१२ अंकी आधार नंबर" />
+            </div>
+            <div class="form-group">
+              <label>लायसन्स नंबर (License No.)</label>
+              <input type="text" id="drvLicense" placeholder="उदा. MH19 20200012345" style="text-transform:uppercase;" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>आर.सी. बुक नंबर (RC Number)</label>
+            <input type="text" id="drvRcNo" placeholder="आर.सी. क्रमांक टाका" style="text-transform:uppercase;" />
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary" style="padding:10px;" onclick="saveDriver()">💾 ड्रायव्हर माहिती सेव्ह करा</button>
+            <button type="button" class="btn btn-outline hidden" id="cancelEditDriverBtn" style="margin-top:0; padding:10px; width:auto;" onclick="resetDriverForm()">रद्द</button>
+          </div>
+        </div>
+
+        <div id="driversList"></div>
+      </div>
+
+      <!-- टॅब ३: दर व सेटिंग्ज -->
       <div id="adminSettingsTab" class="hidden">
         <div class="form-group">
           <label>डिस्पॅच WhatsApp नंबर (91 सह, उदा. 919823012345)</label>
@@ -432,10 +518,12 @@
 
     let config = JSON.parse(localStorage.getItem("ymt_config")) || DEFAULT_CONFIG;
     let bookings = JSON.parse(localStorage.getItem("ymt_bookings")) || [];
+    let drivers = JSON.parse(localStorage.getItem("ymt_drivers")) || [];
     let selectedVehicle = "auto";
     let currentOtp = null;
     let pendingBooking = null;
     let userGpsCoords = null;
+    let editingDriverIdx = -1;
 
     /* GPS Location Permission & Fetch */
     function requestUserGPS(fillPickup) {
@@ -469,7 +557,7 @@
             refreshEmbedMap();
           }
         },
-        (err) => {
+        () => {
           if (fillPickup) {
             statusEl.innerText = "⚠️ लोकेशन परवानगी नाकारली गेली किंवा GPS बंद आहे. मोबाईलचे Location (GPS) चालू करा.";
           }
@@ -593,6 +681,7 @@
         fare,
         notes: notes || "काही नाही",
         mapLink: routeMapUrl,
+        driverId: "",
         status: "नवीन (Pending)"
       };
 
@@ -652,6 +741,7 @@
       document.getElementById("bookingFormSection").classList.remove("hidden");
     }
 
+    /* Admin Controls */
     function handleAdminButton() {
       document.getElementById("adminPinInput").value = "";
       document.getElementById("pinModal").style.display = "flex";
@@ -667,6 +757,7 @@
       document.getElementById("customerView").classList.add("hidden");
       document.getElementById("adminView").classList.remove("hidden");
       renderAdminBookings();
+      renderDrivers();
       loadAdminSettings();
     }
 
@@ -679,9 +770,125 @@
 
     function switchAdminTab(tab) {
       document.getElementById("tabBookingsBtn").classList.toggle("active", tab === "bookings");
+      document.getElementById("tabDriversBtn").classList.toggle("active", tab === "drivers");
       document.getElementById("tabSettingsBtn").classList.toggle("active", tab === "settings");
       document.getElementById("adminBookingsTab").classList.toggle("hidden", tab !== "bookings");
+      document.getElementById("adminDriversTab").classList.toggle("hidden", tab !== "drivers");
       document.getElementById("adminSettingsTab").classList.toggle("hidden", tab !== "settings");
+      if (tab === "bookings") renderAdminBookings();
+      if (tab === "drivers") renderDrivers();
+    }
+
+    /* Driver Management Functions */
+    function saveDriver() {
+      const name = document.getElementById("drvName").value.trim();
+      const phone = document.getElementById("drvPhone").value.trim();
+      const vehicleType = document.getElementById("drvVehicleType").value;
+      const vehicleNo = document.getElementById("drvVehicleNo").value.trim().toUpperCase();
+      const address = document.getElementById("drvAddress").value.trim();
+      const aadhaar = document.getElementById("drvAadhaar").value.trim();
+      const license = document.getElementById("drvLicense").value.trim().toUpperCase();
+      const rcNo = document.getElementById("drvRcNo").value.trim().toUpperCase();
+
+      if (!name || !/^\d{10}$/.test(phone) || !vehicleNo || !address) {
+        alert("कृपया ड्रायव्हरचे नाव, १० अंकी मोबाईल नंबर, गाडी नंबर आणि पत्ता अचूक भरा.");
+        return;
+      }
+
+      const driverObj = {
+        id: editingDriverIdx >= 0 ? drivers[editingDriverIdx].id : "DRV-" + Date.now().toString().slice(-4),
+        name,
+        phone,
+        vehicleType,
+        vehicleNo,
+        address,
+        aadhaar: aadhaar || "नोंद नाही",
+        license: license || "नोंद नाही",
+        rcNo: rcNo || "नोंद नाही"
+      };
+
+      if (editingDriverIdx >= 0) {
+        drivers[editingDriverIdx] = driverObj;
+      } else {
+        drivers.unshift(driverObj);
+      }
+
+      localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
+      resetDriverForm();
+      renderDrivers();
+      alert("ड्रायव्हरची संपूर्ण माहिती यशस्वीरित्या सेव्ह झाली!");
+    }
+
+    function editDriver(idx) {
+      const d = drivers[idx];
+      editingDriverIdx = idx;
+      document.getElementById("driverFormTitle").innerText = "✏️ ड्रायव्हर माहिती बदला";
+      document.getElementById("drvName").value = d.name;
+      document.getElementById("drvPhone").value = d.phone;
+      document.getElementById("drvVehicleType").value = d.vehicleType;
+      document.getElementById("drvVehicleNo").value = d.vehicleNo;
+      document.getElementById("drvAddress").value = d.address;
+      document.getElementById("drvAadhaar").value = d.aadhaar === "नोंद नाही" ? "" : d.aadhaar;
+      document.getElementById("drvLicense").value = d.license === "नोंद नाही" ? "" : d.license;
+      document.getElementById("drvRcNo").value = d.rcNo === "नोंद नाही" ? "" : d.rcNo;
+      document.getElementById("cancelEditDriverBtn").classList.remove("hidden");
+    }
+
+    function resetDriverForm() {
+      editingDriverIdx = -1;
+      document.getElementById("driverFormTitle").innerText = "➕ नवीन ड्रायव्हर जोडा";
+      document.getElementById("drvName").value = "";
+      document.getElementById("drvPhone").value = "";
+      document.getElementById("drvVehicleNo").value = "";
+      document.getElementById("drvAddress").value = "";
+      document.getElementById("drvAadhaar").value = "";
+      document.getElementById("drvLicense").value = "";
+      document.getElementById("drvRcNo").value = "";
+      document.getElementById("cancelEditDriverBtn").classList.add("hidden");
+    }
+
+    function deleteDriver(idx) {
+      if (confirm("या ड्रायव्हरची माहिती यादीतून काढायची का?")) {
+        drivers.splice(idx, 1);
+        localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
+        renderDrivers();
+      }
+    }
+
+    function renderDrivers() {
+      const list = document.getElementById("driversList");
+      if (drivers.length === 0) {
+        list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:16px;">अद्याप कोणताही ड्रायव्हर जोडलेला नाही.</p>`;
+        return;
+      }
+      list.innerHTML = drivers.map((d, idx) => `
+        <div class="driver-item">
+          <div class="booking-header">
+            <span>🧑‍✈️ ${d.name} (${d.phone})</span>
+            <span style="color:var(--primary);">${d.vehicleNo}</span>
+          </div>
+          <div>🚗 <strong>${d.vehicleType}</strong> | 🏠 ${d.address}</div>
+          <div class="doc-grid">
+            <div><strong>आधार:</strong> ${d.aadhaar}</div>
+            <div><strong>लायसन्स:</strong> ${d.license}</div>
+            <div><strong>आर.सी. (RC):</strong> ${d.rcNo}</div>
+            <div><strong>आयडी:</strong> ${d.id}</div>
+          </div>
+          <div class="admin-actions">
+            <a href="tel:+91${d.phone}" class="mini-btn" style="background:#0284c7;">📞 कॉल</a>
+            <a href="https://api.whatsapp.com/send?phone=91${d.phone}" class="mini-btn" style="background:#16a34a;">💬 WhatsApp</a>
+            <button type="button" class="mini-btn" style="background:#d97706;" onclick="editDriver(${idx})">✏️ एडिट</button>
+            <button type="button" class="mini-btn" style="background:#dc2626;" onclick="deleteDriver(${idx})">🗑️</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* Bookings List with Driver Assignment */
+    function assignDriverToBooking(idx, driverId) {
+      bookings[idx].driverId = driverId;
+      localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
+      renderAdminBookings();
     }
 
     function renderAdminBookings() {
@@ -691,7 +898,20 @@
         return;
       }
       list.innerHTML = bookings.map((b, idx) => {
-        const custWaMsg = `नमस्कार ${b.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस (अमळनेर) तर्फे तुमचे बुकिंग (${b.id} - ${b.vehicleName}) कन्फर्म झाले आहे. गाडी लवकरच ${b.pickup} येथे पोहोचेल.`;
+        const assignedDriver = drivers.find(d => d.id === b.driverId);
+        const driverOptions = `<option value="">-- ड्रायव्हर निवडा --</option>` +
+          drivers.map(d => `<option value="${d.id}" ${b.driverId === d.id ? "selected" : ""}>${d.name} (${d.vehicleNo})</option>`).join("");
+
+        const driverDetailLine = assignedDriver
+          ? `\nड्रायव्हर: ${assignedDriver.name} (${assignedDriver.phone})\nगाडी नंबर: ${assignedDriver.vehicleNo}`
+          : "";
+
+        const custWaMsg = `नमस्कार ${b.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस (अमळनेर) तर्फे तुमचे बुकिंग (${b.id} - ${b.vehicleName}) कन्फर्म झाले आहे.${driverDetailLine}\nगाडी लवकरच ${b.pickup} येथे पोहोचेल.`;
+
+        const drvWaBtn = assignedDriver
+          ? `<a href="https://api.whatsapp.com/send?phone=91${assignedDriver.phone}&text=${encodeURIComponent(`*नवीन ड्युटी - यश ट्रान्सपोर्ट*\nबुकिंग: ${b.id}\nग्राहक: ${b.customerName} (${b.customerPhone})\nपिकअप: ${b.pickup}\nड्रॉप: ${b.drop}\nभाडे: ₹${b.fare}\nमॅप: ${b.mapLink || ""}`)}" class="mini-btn" style="background:#7c3aed;">📲 ड्रायव्हरला पाठवा</a>`
+          : "";
+
         return `
           <div class="booking-item">
             <div class="booking-header">
@@ -701,6 +921,11 @@
             <div><strong>${b.customerName}</strong> (${b.customerPhone})</div>
             <div>📍 ${b.pickup} ➔ ${b.drop} (${b.distance} किमी)</div>
             <div style="font-size:0.78rem; color:var(--muted);">वेळ: ${b.date} | सूचना: ${b.notes}</div>
+            <div style="margin-top:6px;">
+              <select onchange="assignDriverToBooking(${idx}, this.value)" style="padding:5px 8px; font-size:0.82rem;">
+                ${driverOptions}
+              </select>
+            </div>
             <div class="admin-actions">
               <select onchange="updateBookingStatus(${idx}, this.value)" style="width:auto; padding:4px 8px; font-size:0.8rem;">
                 <option ${b.status === "नवीन (Pending)" ? "selected" : ""}>नवीन (Pending)</option>
@@ -708,8 +933,9 @@
                 <option ${b.status === "पूर्ण (Completed)" ? "selected" : ""}>पूर्ण (Completed)</option>
                 <option ${b.status === "रद्द (Cancelled)" ? "selected" : ""}>रद्द (Cancelled)</option>
               </select>
-              <a href="tel:+91${b.customerPhone}" class="mini-btn" style="background:#0284c7;">📞 कॉल</a>
-              <a href="https://api.whatsapp.com/send?phone=91${b.customerPhone}&text=${encodeURIComponent(custWaMsg)}" class="mini-btn" style="background:#16a34a;">💬 WhatsApp</a>
+              <a href="tel:+91${b.customerPhone}" class="mini-btn" style="background:#0284c7;">📞 ग्राहक</a>
+              <a href="https://api.whatsapp.com/send?phone=91${b.customerPhone}&text=${encodeURIComponent(custWaMsg)}" class="mini-btn" style="background:#16a34a;">💬 ग्राहक WA</a>
+              ${drvWaBtn}
               <button class="mini-btn" style="background:#dc2626;" onclick="deleteBooking(${idx})">🗑️</button>
             </div>
           </div>
