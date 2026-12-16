@@ -137,6 +137,24 @@
     }
 
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dist-row { display: flex; gap: 8px; align-items: center; }
+    .calc-dist-btn {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .route-status {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-top: 5px;
+    }
 
     /* Driver Photo Upload & Avatar */
     .photo-upload-row {
@@ -331,9 +349,9 @@
       background: #d97706;
       color: #fff;
       border: none;
-      padding: 6px 14px;
+      padding: 7px 15px;
       border-radius: 16px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -491,7 +509,7 @@
 
         <div class="form-group">
           <label for="pickupLoc">पिकअप ठिकाण (कोठून) *</label>
-          <input type="text" id="pickupLoc" placeholder="पिकअप पत्ता टाका किंवा GPS वापरा" oninput="clearGpsCoords()" onchange="refreshEmbedMap()" />
+          <input type="text" id="pickupLoc" placeholder="पिकअप पत्ता टाका किंवा GPS वापरा" oninput="onLocationTyped('pickup')" onchange="handleAddressChange('pickup')" />
           <div class="chips">
             <button type="button" class="chip" onclick="setLoc('pickupLoc', 'स्टेशन रोड, अमळनेर')">स्टेशन रोड</button>
             <button type="button" class="chip" onclick="setLoc('pickupLoc', 'प्रताप कॉलेज रोड, अमळनेर')">प्रताप कॉलेज रोड</button>
@@ -515,7 +533,7 @@
 
         <div class="form-group">
           <label for="dropLoc">सोडण्याचे ठिकाण (कोठे) *</label>
-          <input type="text" id="dropLoc" placeholder="गंतव्य पत्ता टाका" onchange="refreshEmbedMap()" />
+          <input type="text" id="dropLoc" placeholder="गंतव्य पत्ता टाका" oninput="onLocationTyped('drop')" onchange="handleAddressChange('drop')" />
           <div class="chips">
             <button type="button" class="chip" onclick="setLoc('dropLoc', 'स्टेशन रोड, अमळनेर')">स्टेशन रोड</button>
             <button type="button" class="chip" onclick="setLoc('dropLoc', 'मंगळ ग्रह मंदिर, अमळनेर')">मंगळ ग्रह मंदिर</button>
@@ -526,7 +544,11 @@
 
         <div class="form-group">
           <label for="distanceKm">अंदाजे अंतर (किमी मध्ये)</label>
-          <input type="number" id="distanceKm" value="3" min="1" max="200" step="0.5" oninput="updateFare()" />
+          <div class="dist-row">
+            <input type="number" id="distanceKm" value="3" min="1" max="500" step="0.5" oninput="updateFare()" />
+            <button type="button" class="calc-dist-btn" onclick="recalculateFullRoute()">🔄 अंतर मोजा</button>
+          </div>
+          <div class="route-status" id="routeStatusText">💡 पिकअप व सोडण्याचे ठिकाण निवडताच अंतर व भाडे आपोआप मोजले जाईल.</div>
         </div>
 
         <div class="form-group">
@@ -566,7 +588,7 @@
       <button type="button" class="btn btn-outline" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन / नवीन बुकिंग</button>
     </div>
 
-    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • लाल थीम + व्हाईस (v3.1)</div>
+    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • लाल थीम + ऑटो अंतर + व्हाईस (v3.2)</div>
   </main>
 
   <!-- अ‍ॅडमिन पॅनेल विभाग -->
@@ -593,7 +615,6 @@
         <div class="driver-form-box">
           <div style="font-weight:700; color:var(--primary-dark); margin-bottom:8px;" id="driverFormTitle">➕ नवीन ड्रायव्हर जोडा</div>
 
-          <!-- ड्रायव्हरचा फोटो अपलोड विभाग -->
           <div class="photo-upload-row">
             <div class="photo-preview-box" id="drvPhotoPreview">🧑‍✈️</div>
             <div style="flex:1;">
@@ -726,6 +747,16 @@
       }
     };
 
+    const KNOWN_LANDMARKS = {
+      "स्टेशन रोड, अमळनेर": { lat: 21.0445, lng: 75.0592 },
+      "प्रताप कॉलेज रोड, अमळनेर": { lat: 21.0468, lng: 75.0665 },
+      "साने नगर, अमळनेर": { lat: 21.0365, lng: 75.0640 },
+      "बस स्टँड, अमळनेर": { lat: 21.0412, lng: 75.0618 },
+      "मंगळ ग्रह मंदिर, अमळनेर": { lat: 21.0308, lng: 75.0545 },
+      "दगडी दरवाजा, अमळनेर": { lat: 21.0398, lng: 75.0682 },
+      "अमळनेर": { lat: 21.0418, lng: 75.0630 }
+    };
+
     let config = JSON.parse(localStorage.getItem("ymt_config")) || DEFAULT_CONFIG;
     let bookings = JSON.parse(localStorage.getItem("ymt_bookings")) || [];
     let drivers = JSON.parse(localStorage.getItem("ymt_drivers")) || [];
@@ -735,16 +766,36 @@
     let pendingBooking = null;
     let lastConfirmedBooking = null;
     let userGpsCoords = null;
+    let pickupCoords = null;
+    let dropCoords = null;
+    let typingTimer = null;
     let editingDriverIdx = -1;
     let currentDriverPhoto = "";
     let activeScreen = "home";
 
-    /* Voice Announcement (Text-to-Speech) Engine */
+    /* Android-Reliable Voice Announcement + Chime */
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
     function updateVoiceButtonUI() {
       const btn = document.getElementById("voiceToggleBtn");
-      if (btn) {
-        btn.innerText = voiceEnabled ? "🔊" : "🔇";
-      }
+      if (btn) btn.innerText = voiceEnabled ? "🔊" : "🔇";
     }
 
     function toggleVoiceSetting() {
@@ -758,34 +809,49 @@
       }
     }
 
-    function speakAnnouncement(marathiText, forceSpeak) {
+    function speakAnnouncement(text, forceSpeak) {
       if (!voiceEnabled && !forceSpeak) return;
-      if (!("speechSynthesis" in window)) return;
+      playChime();
+      if (!("speechSynthesis" in window)) {
+        if (forceSpeak) alert("तुमच्या या ब्राउझर/अ‍ॅपमध्ये व्हॉईस इंजिन उपलब्ध नाही.");
+        return;
+      }
       try {
         window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(marathiText);
-        const voices = window.speechSynthesis.getVoices();
-        const mrVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("mr"));
-        const hiVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("hi"));
-        if (mrVoice) {
-          utterance.voice = mrVoice;
-          utterance.lang = mrVoice.lang;
-        } else if (hiVoice) {
-          utterance.voice = hiVoice;
-          utterance.lang = hiVoice.lang;
-        } else {
-          utterance.lang = "mr-IN";
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
         }
-        utterance.rate = 0.94;
-        utterance.pitch = 1.0;
-        window.speechSynthesis.speak(utterance);
+        setTimeout(() => {
+          const utterance = new SpeechSynthesisUtterance(text);
+          const voices = window.speechSynthesis.getVoices() || [];
+          const mrVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("mr"));
+          const hiVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("hi"));
+          const inVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("in"));
+
+          if (mrVoice) {
+            utterance.voice = mrVoice;
+            utterance.lang = mrVoice.lang;
+          } else if (hiVoice) {
+            utterance.voice = hiVoice;
+            utterance.lang = hiVoice.lang;
+          } else if (inVoice) {
+            utterance.voice = inVoice;
+            utterance.lang = inVoice.lang;
+          } else {
+            utterance.lang = "hi-IN";
+          }
+          utterance.volume = 1.0;
+          utterance.rate = 0.92;
+          utterance.pitch = 1.0;
+          window.speechSynthesis.speak(utterance);
+        }, 120);
       } catch (e) {}
     }
 
     function buildBookingAnnouncement(bookingObj) {
       if (!bookingObj) return "";
       const otpDigitsSpoken = String(bookingObj.rideOtp || "").split("").join(" ");
-      return `नमस्कार ${bookingObj.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस अमळनेर मध्ये तुमचे बुकिंग यशस्वीरित्या नोंदवले गेले आहे. तुमचा कन्फर्मेशन ओटीपी ${otpDigitsSpoken} आहे. गाडी आल्यावर प्रवास सुरू करण्यासाठी हा ओटीपी ड्रायव्हरला सांगा.`;
+      return `नमस्कार ${bookingObj.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस अमळनेर मध्ये तुमचे बुकिंग नोंदवले गेले आहे. तुमचा कन्फर्मेशन ओटीपी ${otpDigitsSpoken} आहे. गाडी आल्यावर प्रवास सुरू करण्यासाठी हा ओटीपी ड्रायव्हरला सांगा.`;
     }
 
     function replayBookingVoice() {
@@ -798,8 +864,118 @@
       speakAnnouncement("नमस्कार, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस अमळनेर. व्हॉईस अनाउन्समेंट व्यवस्थित सुरू आहे.", true);
     }
 
-    if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
-      window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+        window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+      }
+    }
+
+    /* Automatic Distance & Fare Calculation */
+    function haversineRoadKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const straightKm = R * c;
+      return Math.max(1, Math.round(straightKm * 1.28 * 10) / 10);
+    }
+
+    async function resolvePlaceCoords(placeText) {
+      const clean = (placeText || "").trim();
+      if (!clean) return null;
+      if (KNOWN_LANDMARKS[clean]) return KNOWN_LANDMARKS[clean];
+
+      const matchedKey = Object.keys(KNOWN_LANDMARKS).find(k => clean.includes(k.split(",")[0]));
+      if (matchedKey) return KNOWN_LANDMARKS[matchedKey];
+
+      try {
+        const query = clean.toLowerCase().includes("amalner") || clean.includes("अमळनेर")
+          ? clean + ", Maharashtra, India"
+          : clean + ", Amalner, Maharashtra, India";
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        if (data && data[0]) {
+          return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+        }
+        const fallbackRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(clean + ", Maharashtra, India")}`);
+        const fallbackData = await fallbackRes.json();
+        if (fallbackData && fallbackData[0]) {
+          return { lat: parseFloat(fallbackData[0].lat), lng: parseFloat(fallbackData[0].lon) };
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function calculateAutoDistance() {
+      const statusEl = document.getElementById("routeStatusText");
+      const pickupText = document.getElementById("pickupLoc").value.trim();
+      const dropText = document.getElementById("dropLoc").value.trim();
+
+      if (!pickupText || !dropText) {
+        updateFare();
+        return;
+      }
+
+      statusEl.innerText = "⏳ मार्ग आणि अंतर मोजत आहे...";
+
+      if (!pickupCoords) {
+        pickupCoords = userGpsCoords || await resolvePlaceCoords(pickupText);
+      }
+      if (!dropCoords) {
+        dropCoords = await resolvePlaceCoords(dropText);
+      }
+
+      if (!pickupCoords || !dropCoords) {
+        statusEl.innerText = "ℹ️ अचूक नकाशा अंतर सापडले नाही; तुम्ही खाली किमी स्वतः टाकू शकता.";
+        updateFare();
+        return;
+      }
+
+      let finalKm = haversineRoadKm(pickupCoords.lat, pickupCoords.lng, dropCoords.lat, dropCoords.lng);
+
+      try {
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${pickupCoords.lng},${pickupCoords.lat};${dropCoords.lng},${dropCoords.lat}?overview=false`;
+        const res = await fetch(osrmUrl);
+        const data = await res.json();
+        if (data && data.routes && data.routes[0] && data.routes[0].distance) {
+          finalKm = Math.max(1, Math.round((data.routes[0].distance / 1000) * 10) / 10);
+        }
+      } catch (e) {}
+
+      document.getElementById("distanceKm").value = finalKm;
+      const fare = updateFare();
+      statusEl.innerText = `✅ अंतर: ${finalKm} किमी | अंदाजे भाडे: ₹${fare}`;
+      refreshEmbedMap();
+    }
+
+    function onLocationTyped(type) {
+      if (type === "pickup") {
+        userGpsCoords = null;
+        pickupCoords = null;
+      } else {
+        dropCoords = null;
+      }
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        calculateAutoDistance();
+      }, 900);
+    }
+
+    function handleAddressChange(type) {
+      clearTimeout(typingTimer);
+      if (type === "pickup" && !userGpsCoords) pickupCoords = null;
+      if (type === "drop") dropCoords = null;
+      calculateAutoDistance();
+    }
+
+    function recalculateFullRoute() {
+      if (!userGpsCoords) pickupCoords = null;
+      dropCoords = null;
+      calculateAutoDistance();
     }
 
     /* Direct Screen Controller */
@@ -934,8 +1110,10 @@
           statusEl.innerText = `✅ GPS लोकेशन मिळाले (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
 
           if (fillPickup) {
+            pickupCoords = { lat, lng };
             const pickupInput = document.getElementById("pickupLoc");
             pickupInput.value = `सध्याचे लोकेशन (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+            calculateAutoDistance();
             fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=mr`)
               .then(r => r.json())
               .then(data => {
@@ -945,7 +1123,6 @@
                 }
               })
               .catch(() => {});
-            refreshEmbedMap();
           }
         },
         () => {
@@ -955,10 +1132,6 @@
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
-    }
-
-    function clearGpsCoords() {
-      userGpsCoords = null;
     }
 
     function toggleEmbedMap() {
@@ -976,26 +1149,34 @@
       const drop = document.getElementById("dropLoc").value.trim();
       const frame = document.getElementById("gmapFrame");
 
-      const originParam = userGpsCoords
-        ? `${userGpsCoords.lat},${userGpsCoords.lng}`
+      const originParam = pickupCoords
+        ? `${pickupCoords.lat},${pickupCoords.lng}`
         : (pickup ? encodeURIComponent(pickup + ", Amalner") : "");
+      const destParam = dropCoords
+        ? `${dropCoords.lat},${dropCoords.lng}`
+        : (drop ? encodeURIComponent(drop + ", Amalner") : "");
 
-      if (originParam && drop) {
-        frame.src = `https://maps.google.com/maps?saddr=${originParam}&daddr=${encodeURIComponent(drop + ", Amalner")}&output=embed`;
-      } else if (userGpsCoords) {
-        frame.src = `https://maps.google.com/maps?q=${userGpsCoords.lat},${userGpsCoords.lng}&z=16&output=embed`;
-      } else if (pickup || drop) {
-        const place = pickup || drop;
-        frame.src = `https://maps.google.com/maps?q=${encodeURIComponent(place + ", Amalner")}&z=15&output=embed`;
+      if (originParam && destParam) {
+        frame.src = `https://maps.google.com/maps?saddr=${originParam}&daddr=${destParam}&output=embed`;
+      } else if (originParam) {
+        frame.src = `https://maps.google.com/maps?q=${originParam}&z=16&output=embed`;
+      } else if (destParam) {
+        frame.src = `https://maps.google.com/maps?q=${destParam}&z=15&output=embed`;
       } else {
         frame.src = `https://maps.google.com/maps?q=Amalner,Maharashtra&z=14&output=embed`;
       }
     }
 
     function setLoc(fieldId, text) {
-      if (fieldId === "pickupLoc") userGpsCoords = null;
       document.getElementById(fieldId).value = text;
-      refreshEmbedMap();
+      const coords = KNOWN_LANDMARKS[text] || null;
+      if (fieldId === "pickupLoc") {
+        userGpsCoords = null;
+        pickupCoords = coords;
+      } else {
+        dropCoords = coords;
+      }
+      calculateAutoDistance();
     }
 
     function renderVehicles() {
@@ -1047,10 +1228,13 @@
         return;
       }
 
-      const originParam = userGpsCoords
-        ? `${userGpsCoords.lat},${userGpsCoords.lng}`
+      const originParam = pickupCoords
+        ? `${pickupCoords.lat},${pickupCoords.lng}`
         : encodeURIComponent(pickup + ", Amalner");
-      const routeMapUrl = `https://www.google.com/maps/dir/?api=1&origin=${originParam}&destination=${encodeURIComponent(drop + ", Amalner")}`;
+      const destParam = dropCoords
+        ? `${dropCoords.lat},${dropCoords.lng}`
+        : encodeURIComponent(drop + ", Amalner");
+      const routeMapUrl = `https://www.google.com/maps/dir/?api=1&origin=${originParam}&destination=${destParam}`;
 
       const fare = updateFare();
       const generatedRideOtp = Math.floor(1000 + Math.random() * 9000).toString();
@@ -1075,432 +1259,4 @@
       };
 
       currentOtp = Math.floor(1000 + Math.random() * 9000).toString();
-      document.getElementById("otpPhoneDisplay").innerText = phone;
-      document.getElementById("generatedOtpHint").innerText = `तुमचा पडताळणी OTP: ${currentOtp}`;
-      document.getElementById("otpInput").value = "";
-      setScreen("otp");
-    }
-
-    function verifyOtpAndBook() {
-      const entered = document.getElementById("otpInput").value.trim();
-      if (entered !== currentOtp) {
-        alert("चुकीचा OTP! कृपया स्क्रीनवरील ४ अंकी कोड तपासून टाका.");
-        return;
-      }
-
-      bookings.unshift(pendingBooking);
-      localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-      lastConfirmedBooking = pendingBooking;
-
-      document.getElementById("confBookingId").innerText = pendingBooking.id;
-      document.getElementById("confRideOtp").innerText = pendingBooking.rideOtp;
-      document.getElementById("confSummary").innerHTML = `
-        <strong>वाहन:</strong> ${pendingBooking.vehicleName}<br/>
-        <strong>नाव:</strong> ${pendingBooking.customerName} (${pendingBooking.customerPhone})<br/>
-        <strong>कोठून:</strong> ${pendingBooking.pickup}<br/>
-        <strong>कोठे:</strong> ${pendingBooking.drop}<br/>
-        <strong>अंतर व अंदाजे भाडे:</strong> ${pendingBooking.distance} किमी | ₹${pendingBooking.fare}<br/>
-        <strong>सूचना:</strong> ${pendingBooking.notes}
-      `;
-
-      const waMsg = `*नवीन बुकिंग - यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस*\n` +
-        `बुकिंग आयडी: ${pendingBooking.id}\n` +
-        `कन्फर्मेशन OTP: ${pendingBooking.rideOtp}\n` +
-        `वाहन: ${pendingBooking.vehicleName}\n` +
-        `ग्राहक: ${pendingBooking.customerName} (${pendingBooking.customerPhone})\n` +
-        `पिकअप: ${pendingBooking.pickup}\n` +
-        `सोडण्याचे ठिकाण: ${pendingBooking.drop}\n` +
-        `अंतर: ${pendingBooking.distance} किमी | अंदाजे भाडे: ₹${pendingBooking.fare}\n` +
-        `Google Maps मार्ग: ${pendingBooking.mapLink}\n` +
-        `सूचना: ${pendingBooking.notes}`;
-
-      const smsMsg = `यश ट्रान्सपोर्ट बुकिंग: ${pendingBooking.id}, OTP: ${pendingBooking.rideOtp}, गाडी: ${pendingBooking.vehicleName}, ग्राहक: ${pendingBooking.customerName} (${pendingBooking.customerPhone}), ${pendingBooking.pickup} ते ${pendingBooking.drop}, भाडे: Rs.${pendingBooking.fare}`;
-
-      const officeNum = config.whatsappNumber.replace(/\D/g, "");
-      document.getElementById("whatsappSendLink").href = `https://api.whatsapp.com/send?phone=${officeNum}&text=${encodeURIComponent(waMsg)}`;
-      document.getElementById("smsSendLink").href = `sms:+${officeNum}?body=${encodeURIComponent(smsMsg)}`;
-      document.getElementById("callOfficeLink").href = `tel:+${officeNum}`;
-
-      document.getElementById("custName").value = "";
-      document.getElementById("custPhone").value = "";
-      document.getElementById("pickupLoc").value = "";
-      document.getElementById("dropLoc").value = "";
-      document.getElementById("tripNotes").value = "";
-      userGpsCoords = null;
-
-      setScreen("done");
-      speakAnnouncement(buildBookingAnnouncement(lastConfirmedBooking), false);
-    }
-
-    function verifyAdminPin() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin !== config.adminPin) {
-        alert("चुकीचा अ‍ॅडमिन पिन!");
-        return;
-      }
-      renderAdminBookings();
-      renderDrivers();
-      loadAdminSettings();
-      setScreen("admin");
-    }
-
-    function switchAdminTab(tab) {
-      document.getElementById("tabBookingsBtn").classList.toggle("active", tab === "bookings");
-      document.getElementById("tabDriversBtn").classList.toggle("active", tab === "drivers");
-      document.getElementById("tabSettingsBtn").classList.toggle("active", tab === "settings");
-      document.getElementById("adminBookingsTab").classList.toggle("hidden", tab !== "bookings");
-      document.getElementById("adminDriversTab").classList.toggle("hidden", tab !== "drivers");
-      document.getElementById("adminSettingsTab").classList.toggle("hidden", tab !== "settings");
-      if (tab === "bookings") renderAdminBookings();
-      if (tab === "drivers") renderDrivers();
-    }
-
-    /* Driver Management Functions */
-    function saveDriver() {
-      const name = document.getElementById("drvName").value.trim();
-      const phone = document.getElementById("drvPhone").value.trim();
-      const vehicleType = document.getElementById("drvVehicleType").value;
-      const vehicleNo = document.getElementById("drvVehicleNo").value.trim().toUpperCase();
-      const address = document.getElementById("drvAddress").value.trim();
-      const aadhaar = document.getElementById("drvAadhaar").value.trim();
-      const license = document.getElementById("drvLicense").value.trim().toUpperCase();
-      const rcNo = document.getElementById("drvRcNo").value.trim().toUpperCase();
-
-      if (!name || !/^\d{10}$/.test(phone) || !vehicleNo || !address) {
-        alert("कृपया ड्रायव्हरचे नाव, १० अंकी मोबाईल नंबर, गाडी नंबर आणि पत्ता अचूक भरा.");
-        return;
-      }
-
-      const driverObj = {
-        id: editingDriverIdx >= 0 ? drivers[editingDriverIdx].id : "DRV-" + Date.now().toString().slice(-4),
-        name,
-        phone,
-        vehicleType,
-        vehicleNo,
-        address,
-        aadhaar: aadhaar || "नोंद नाही",
-        license: license || "नोंद नाही",
-        rcNo: rcNo || "नोंद नाही",
-        photo: currentDriverPhoto
-      };
-
-      if (editingDriverIdx >= 0) {
-        drivers[editingDriverIdx] = driverObj;
-      } else {
-        drivers.unshift(driverObj);
-      }
-
-      try {
-        localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
-      } catch (e) {
-        alert("फोन मेमरी पूर्ण झाली आहे. कृपया सेटिंग्जमधून जुना डेटा बॅकअप घेऊन रिकामा करा.");
-        return;
-      }
-      resetDriverForm();
-      renderDrivers();
-      alert("ड्रायव्हरची संपूर्ण माहिती व फोटो यशस्वीरित्या सेव्ह झाली!");
-    }
-
-    function editDriver(idx) {
-      const d = drivers[idx];
-      editingDriverIdx = idx;
-      document.getElementById("driverFormTitle").innerText = "✏️ ड्रायव्हर माहिती बदला";
-      document.getElementById("drvName").value = d.name;
-      document.getElementById("drvPhone").value = d.phone;
-      document.getElementById("drvVehicleType").value = d.vehicleType;
-      document.getElementById("drvVehicleNo").value = d.vehicleNo;
-      document.getElementById("drvAddress").value = d.address;
-      document.getElementById("drvAadhaar").value = d.aadhaar === "नोंद नाही" ? "" : d.aadhaar;
-      document.getElementById("drvLicense").value = d.license === "नोंद नाही" ? "" : d.license;
-      document.getElementById("drvRcNo").value = d.rcNo === "नोंद नाही" ? "" : d.rcNo;
-      currentDriverPhoto = d.photo || "";
-      updateDriverPhotoPreview();
-      document.getElementById("cancelEditDriverBtn").classList.remove("hidden");
-    }
-
-    function resetDriverForm() {
-      editingDriverIdx = -1;
-      document.getElementById("driverFormTitle").innerText = "➕ नवीन ड्रायव्हर जोडा";
-      document.getElementById("drvName").value = "";
-      document.getElementById("drvPhone").value = "";
-      document.getElementById("drvVehicleNo").value = "";
-      document.getElementById("drvAddress").value = "";
-      document.getElementById("drvAadhaar").value = "";
-      document.getElementById("drvLicense").value = "";
-      document.getElementById("drvRcNo").value = "";
-      removeDriverPhoto();
-      document.getElementById("cancelEditDriverBtn").classList.add("hidden");
-    }
-
-    function deleteDriver(idx) {
-      if (confirm("या ड्रायव्हरची माहिती यादीतून काढायची का?")) {
-        drivers.splice(idx, 1);
-        localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
-        renderDrivers();
-      }
-    }
-
-    function renderDrivers() {
-      const list = document.getElementById("driversList");
-      if (drivers.length === 0) {
-        list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:16px;">अद्याप कोणताही ड्रायव्हर जोडलेला नाही.</p>`;
-        return;
-      }
-      list.innerHTML = drivers.map((d, idx) => {
-        const askLocMsg = `नमस्कार ${d.name}, यश ट्रान्सपोर्ट ऑफिसमधून संदेश: तुम्ही सध्या कोणत्या एरियात आहात? कृपया येथे तुमचे WhatsApp Live Location पाठवा.`;
-        const avatarHtml = d.photo
-          ? `<img src="${d.photo}" alt="${d.name}" class="drv-avatar" />`
-          : `<span>🧑‍✈️</span>`;
-        return `
-          <div class="driver-item">
-            <div class="drv-card-top">
-              <div class="drv-avatar-wrap">${avatarHtml}</div>
-              <div style="flex:1;">
-                <div class="booking-header" style="margin-bottom:2px;">
-                  <span>${d.name} (${d.phone})</span>
-                  <span style="color:var(--primary);">${d.vehicleNo}</span>
-                </div>
-                <div>🚗 <strong>${d.vehicleType}</strong> | 🏠 ${d.address}</div>
-              </div>
-            </div>
-            <div class="doc-grid">
-              <div><strong>आधार:</strong> ${d.aadhaar}</div>
-              <div><strong>लायसन्स:</strong> ${d.license}</div>
-              <div><strong>आर.सी. (RC):</strong> ${d.rcNo}</div>
-              <div><strong>आयडी:</strong> ${d.id}</div>
-            </div>
-            <div class="admin-actions">
-              <a href="tel:+91${d.phone}" class="mini-btn" style="background:#374151;">📞 कॉल</a>
-              <a href="https://api.whatsapp.com/send?phone=91${d.phone}&text=${encodeURIComponent(askLocMsg)}" class="mini-btn" style="background:#b91c1c;">📍 लोकेशन विचारा</a>
-              <button type="button" class="mini-btn" style="background:#d97706;" onclick="editDriver(${idx})">✏️ एडिट</button>
-              <button type="button" class="mini-btn" style="background:#7f1d1d;" onclick="deleteDriver(${idx})">🗑️</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    /* Bookings List & Ride OTP Verification */
-    function assignDriverToBooking(idx, driverId) {
-      bookings[idx].driverId = driverId;
-      localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-      renderAdminBookings();
-    }
-
-    function verifyRideOtp(idx) {
-      const input = document.getElementById(`rideOtpInput_${idx}`);
-      if (!input) return;
-      const entered = input.value.trim();
-      const actual = bookings[idx].rideOtp;
-      if (!actual) {
-        alert("या जुन्या बुकिंगसाठी राईड OTP उपलब्ध नाही.");
-        return;
-      }
-      if (entered === actual) {
-        bookings[idx].status = "प्रवास सुरू (On Trip)";
-        bookings[idx].otpVerified = true;
-        localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-        speakAnnouncement("कन्फर्मेशन ओटीपी बरोबर आहे. प्रवास सुरू झाला आहे.", false);
-        alert("✅ कन्फर्मेशन OTP बरोबर आहे! प्रवास सुरू (On Trip) नोंदवला गेला.");
-        renderAdminBookings();
-      } else {
-        alert("❌ चुकीचा OTP! कृपया ग्राहकाकडून अचूक ४ अंकी OTP तपासा.");
-      }
-    }
-
-    function renderAdminBookings() {
-      const list = document.getElementById("bookingsList");
-      if (bookings.length === 0) {
-        list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px;">अद्याप कोणतेही बुकिंग नोंदवलेले नाही.</p>`;
-        return;
-      }
-      list.innerHTML = bookings.map((b, idx) => {
-        const assignedDriver = drivers.find(d => d.id === b.driverId);
-        const driverOptions = `<option value="">-- ड्रायव्हर निवडा --</option>` +
-          drivers.map(d => `<option value="${d.id}" ${b.driverId === d.id ? "selected" : ""}>${d.name} (${d.vehicleNo})</option>`).join("");
-
-        const rideOtpDisplay = b.rideOtp || "----";
-        const driverDetailLine = assignedDriver
-          ? `\nड्रायव्हर: ${assignedDriver.name} (${assignedDriver.phone})\nगाडी नंबर: ${assignedDriver.vehicleNo}`
-          : "";
-
-        const assignedDriverBadge = assignedDriver
-          ? `<div class="assigned-drv-badge">
-               ${assignedDriver.photo ? `<img src="${assignedDriver.photo}" alt="${assignedDriver.name}" />` : `<span style="font-size:1.3rem;">🧑‍✈️</span>`}
-               <div><strong>नेमलेला ड्रायव्हर:</strong> ${assignedDriver.name} • ${assignedDriver.vehicleNo} (${assignedDriver.phone})</div>
-             </div>`
-          : "";
-
-        const custWaMsg = `नमस्कार ${b.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस (अमळनेर) तर्फे तुमचे बुकिंग (${b.id} - ${b.vehicleName}) कन्फर्म झाले आहे.${driverDetailLine}\n🔐 कन्फर्मेशन OTP: ${rideOtpDisplay} (गाडी आल्यावर प्रवास सुरू करण्यासाठी हा OTP ड्रायव्हरला सांगा).\nगाडी लवकरच ${b.pickup} येथे पोहोचेल.`;
-
-        const custSmsMsg = `यश ट्रान्सपोर्ट अमळनेर: बुकिंग ${b.id} कन्फर्म. ${assignedDriver ? `ड्रायव्हर: ${assignedDriver.name} (${assignedDriver.phone}), गाडी: ${assignedDriver.vehicleNo}. ` : ""}कन्फर्मेशन OTP: ${rideOtpDisplay}`;
-
-        const drvDutyMsg = `*नवीन ड्युटी - यश ट्रान्सपोर्ट*\nबुकिंग: ${b.id}\nग्राहक: ${b.customerName} (${b.customerPhone})\nपिकअप: ${b.pickup}\nड्रॉप: ${b.drop}\nभाडे: ₹${b.fare}\nमॅप: ${b.mapLink || ""}\n⚠️ प्रवास सुरू करण्यापूर्वी ग्राहकाकडून ४ अंकी कन्फर्मेशन OTP विचारून खात्री करा.`;
-
-        const drvAskLocMsg = assignedDriver
-          ? `नमस्कार ${assignedDriver.name}, बुकिंग ${b.id} साठी तुम्ही सध्या कोणत्या एरियात आहात? कृपया WhatsApp Live Location पाठवा.`
-          : "";
-
-        const drvWaBtns = assignedDriver
-          ? `<a href="https://api.whatsapp.com/send?phone=91${assignedDriver.phone}&text=${encodeURIComponent(drvDutyMsg)}" class="mini-btn" style="background:#b91c1c;">📲 ड्रायव्हरला ड्युटी</a>` +
-            `<a href="https://api.whatsapp.com/send?phone=91${assignedDriver.phone}&text=${encodeURIComponent(drvAskLocMsg)}" class="mini-btn" style="background:#991b1b;">📍 लोकेशन</a>`
-          : "";
-
-        const otpVerifyBlock = b.otpVerified
-          ? `<div style="margin-top:6px; font-size:0.78rem; color:#15803d; font-weight:700;">✅ कन्फर्मेशन OTP (${rideOtpDisplay}) पडताळणी पूर्ण</div>`
-          : `<div class="otp-verify-row">
-               <span style="font-size:0.76rem; font-weight:700; color:#92400e;">🔐 OTP: ${rideOtpDisplay}</span>
-               <input type="tel" id="rideOtpInput_${idx}" maxlength="4" placeholder="ग्राहकाचा OTP" style="padding:4px 6px; font-size:0.8rem; width:105px;" />
-               <button type="button" class="mini-btn" style="background:#d97706;" onclick="verifyRideOtp(${idx})">तपासा</button>
-             </div>`;
-
-        return `
-          <div class="booking-item">
-            <div class="booking-header">
-              <span>${b.id} • ${b.vehicleName}</span>
-              <span style="color:var(--primary);">₹${b.fare}</span>
-            </div>
-            <div><strong>${b.customerName}</strong> (${b.customerPhone})</div>
-            <div>📍 ${b.pickup} ➔ ${b.drop} (${b.distance} किमी)</div>
-            <div style="font-size:0.78rem; color:var(--muted);">वेळ: ${b.date} | सूचना: ${b.notes}</div>
-            ${otpVerifyBlock}
-            ${assignedDriverBadge}
-            <div style="margin-top:6px;">
-              <select onchange="assignDriverToBooking(${idx}, this.value)" style="padding:5px 8px; font-size:0.82rem;">
-                ${driverOptions}
-              </select>
-            </div>
-            <div class="admin-actions">
-              <select onchange="updateBookingStatus(${idx}, this.value)" style="width:auto; padding:4px 8px; font-size:0.8rem;">
-                <option ${b.status === "नवीन (Pending)" ? "selected" : ""}>नवीन (Pending)</option>
-                <option ${b.status === "कन्फर्म (Confirmed)" ? "selected" : ""}>कन्फर्म (Confirmed)</option>
-                <option ${b.status === "प्रवास सुरू (On Trip)" ? "selected" : ""}>प्रवास सुरू (On Trip)</option>
-                <option ${b.status === "पूर्ण (Completed)" ? "selected" : ""}>पूर्ण (Completed)</option>
-                <option ${b.status === "रद्द (Cancelled)" ? "selected" : ""}>रद्द (Cancelled)</option>
-              </select>
-              <a href="tel:+91${b.customerPhone}" class="mini-btn" style="background:#374151;">📞 कॉल</a>
-              <a href="https://api.whatsapp.com/send?phone=91${b.customerPhone}&text=${encodeURIComponent(custWaMsg)}" class="mini-btn" style="background:#16a34a;">💬 WA</a>
-              <a href="sms:+91${b.customerPhone}?body=${encodeURIComponent(custSmsMsg)}" class="mini-btn" style="background:#dc2626;">📩 SMS</a>
-              ${drvWaBtns}
-              <button type="button" class="mini-btn" style="background:#7f1d1d;" onclick="deleteBooking(${idx})">🗑️</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function updateBookingStatus(idx, status) {
-      bookings[idx].status = status;
-      localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-    }
-
-    function deleteBooking(idx) {
-      if (confirm("हे बुकिंग यादीतून काढायचे का?")) {
-        bookings.splice(idx, 1);
-        localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-        renderAdminBookings();
-      }
-    }
-
-    function loadAdminSettings() {
-      document.getElementById("cfgWhatsapp").value = config.whatsappNumber;
-      document.getElementById("cfgPin").value = config.adminPin;
-      const container = document.getElementById("vehicleRateSettings");
-      container.innerHTML = Object.keys(config.vehicles).map(key => {
-        const v = config.vehicles[key];
-        return `
-          <div style="border:1px solid var(--primary-border); background:#fff; padding:10px; border-radius:9px; margin-bottom:10px;">
-            <strong style="color:var(--primary-dark);">${v.icon} ${v.name}</strong>
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px;">
-              <div>
-                <label style="font-size:0.75rem;">सुरुवात (₹)</label>
-                <input type="number" id="base_${key}" value="${v.base}" />
-              </div>
-              <div>
-                <label style="font-size:0.75rem;">प्रति किमी (₹)</label>
-                <input type="number" id="km_${key}" value="${v.perKm}" />
-              </div>
-              <div>
-                <label style="font-size:0.75rem;">स्थिती</label>
-                <select id="avail_${key}">
-                  <option value="true" ${v.available ? "selected" : ""}>उपलब्ध</option>
-                  <option value="false" ${!v.available ? "selected" : ""}>व्यस्त</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function saveAdminSettings() {
-      const wa = document.getElementById("cfgWhatsapp").value.trim();
-      const pin = document.getElementById("cfgPin").value.trim();
-      if (!wa || !pin) { alert("WhatsApp नंबर आणि PIN रिकामा ठेवू नका."); return; }
-      config.whatsappNumber = wa;
-      config.adminPin = pin;
-
-      Object.keys(config.vehicles).forEach(key => {
-        config.vehicles[key].base = parseFloat(document.getElementById(`base_${key}`).value) || 0;
-        config.vehicles[key].perKm = parseFloat(document.getElementById(`km_${key}`).value) || 0;
-        config.vehicles[key].available = document.getElementById(`avail_${key}`).value === "true";
-      });
-
-      localStorage.setItem("ymt_config", JSON.stringify(config));
-      alert("नवीन दर आणि सेटिंग्ज यशस्वीरित्या सेव्ह झाले!");
-    }
-
-    /* Backup & Restore */
-    function exportBackupData() {
-      const payload = JSON.stringify({ config, drivers, bookings });
-      const box = document.getElementById("backupDataBox");
-      box.value = payload;
-      box.select();
-      try {
-        document.execCommand("copy");
-      } catch (e) {}
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(payload).catch(() => {});
-      }
-      alert("बॅकअप कोड तयार व कॉपी झाला आहे! हा कोड तुमच्या WhatsApp वर पेस्ट करून सुरक्षित ठेवा.");
-    }
-
-    function importBackupData() {
-      const raw = document.getElementById("backupDataBox").value.trim();
-      if (!raw) {
-        alert("आधी वरील रकान्यात तुमचा जुना बॅकअप कोड पेस्ट करा.");
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed.config) {
-          config = parsed.config;
-          localStorage.setItem("ymt_config", JSON.stringify(config));
-        }
-        if (Array.isArray(parsed.drivers)) {
-          drivers = parsed.drivers;
-          localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
-        }
-        if (Array.isArray(parsed.bookings)) {
-          bookings = parsed.bookings;
-          localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-        }
-        loadAdminSettings();
-        renderDrivers();
-        renderAdminBookings();
-        alert("सर्व डेटा यशस्वीरित्या रिस्टोअर झाला!");
-      } catch (e) {
-        alert("चुकीचा बॅकअप कोड! कृपया संपूर्ण कोड अचूक पेस्ट करा.");
-      }
-    }
-
-    updateVoiceButtonUI();
-    renderVehicles();
-    updateFare();
-    setScreen("home");
-    window.addEventListener("load", () => {
-      requestUserGPS(false);
-    });
-  </script>
-</body>
-</html>
+      document.getElementById("otpPhoneDisplay").innerText
