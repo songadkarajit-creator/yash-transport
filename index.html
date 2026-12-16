@@ -32,22 +32,32 @@
     header {
       background: linear-gradient(135deg, var(--primary-bright), var(--primary-dark));
       color: #fff;
-      padding: 16px;
+      padding: 15px 14px;
       position: sticky;
       top: 0;
       z-index: 100;
       box-shadow: 0 3px 12px rgba(127, 29, 29, 0.25);
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: auto; gap: 8px; }
-    .brand h1 { font-size: 1.12rem; font-weight: 700; line-height: 1.3; }
-    .brand p { font-size: 0.78rem; color: #fecaca; }
+    .brand h1 { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
+    .brand p { font-size: 0.76rem; color: #fecaca; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .voice-toggle-btn {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.45);
+      color: #fff;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
     .admin-btn {
       background: rgba(255,255,255,0.18);
       border: 1px solid rgba(255,255,255,0.45);
       color: #fff;
-      padding: 8px 13px;
+      padding: 8px 11px;
       border-radius: 9px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -316,6 +326,17 @@
       font-size: 0.74rem;
       color: #78350f;
     }
+    .replay-voice-btn {
+      margin-top: 8px;
+      background: #d97706;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     /* Buttons */
     .btn {
@@ -440,7 +461,10 @@
         <h1>यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस</h1>
         <p>📍 अमळनेर | प्रवासी व मालवाहतूक सेवा</p>
       </div>
-      <button type="button" class="admin-btn" id="headerActionBtn" onclick="handleHeaderBtn()">🔒 अ‍ॅडमिन</button>
+      <div class="header-actions">
+        <button type="button" class="voice-toggle-btn" id="voiceToggleBtn" onclick="toggleVoiceSetting()" title="आवाज चालू/बंद">🔊</button>
+        <button type="button" class="admin-btn" id="headerActionBtn" onclick="handleHeaderBtn()">🔒 अ‍ॅडमिन</button>
+      </div>
     </div>
   </header>
 
@@ -531,6 +555,7 @@
         <div class="otp-label">🔐 ड्रायव्हर आल्यावर देण्याचा कन्फर्मेशन OTP</div>
         <div class="otp-code" id="confRideOtp">----</div>
         <div class="otp-note">गाडी तुमच्या पिकअप ठिकाणी आल्यावर प्रवास सुरू करण्यासाठी हा OTP ड्रायव्हरला सांगा.</div>
+        <button type="button" class="replay-voice-btn" onclick="replayBookingVoice()">🔊 सूचना पुन्हा ऐका</button>
       </div>
 
       <div id="confSummary" style="background:var(--primary-soft); padding:12px; border-radius:10px; font-size:0.9rem; line-height:1.6; border:1px solid var(--primary-border);"></div>
@@ -541,7 +566,7 @@
       <button type="button" class="btn btn-outline" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन / नवीन बुकिंग</button>
     </div>
 
-    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • लाल थीम (v3.0)</div>
+    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • लाल थीम + व्हाईस (v3.1)</div>
   </main>
 
   <!-- अ‍ॅडमिन पॅनेल विभाग -->
@@ -647,6 +672,7 @@
         </div>
         <div id="vehicleRateSettings"></div>
         <button type="button" class="btn btn-primary" onclick="saveAdminSettings()">सेटिंग्ज सेव्ह करा</button>
+        <button type="button" class="btn btn-outline" onclick="testVoiceAnnouncement()">🔊 व्हॉईस अनाउन्समेंट तपासा (Test Voice)</button>
 
         <div class="backup-box">
           <div style="font-weight:700; color:var(--primary-dark); margin-bottom:4px;">💾 डेटा बॅकअप आणि रिस्टोअर</div>
@@ -703,15 +729,80 @@
     let config = JSON.parse(localStorage.getItem("ymt_config")) || DEFAULT_CONFIG;
     let bookings = JSON.parse(localStorage.getItem("ymt_bookings")) || [];
     let drivers = JSON.parse(localStorage.getItem("ymt_drivers")) || [];
+    let voiceEnabled = localStorage.getItem("ymt_voice") !== "false";
     let selectedVehicle = "auto";
     let currentOtp = null;
     let pendingBooking = null;
+    let lastConfirmedBooking = null;
     let userGpsCoords = null;
     let editingDriverIdx = -1;
     let currentDriverPhoto = "";
-    let activeScreen = "home"; // home | pin | otp | done | admin | map
+    let activeScreen = "home";
 
-    /* Direct Screen Controller (100% WebView Safe - No pushState/hash bugs) */
+    /* Voice Announcement (Text-to-Speech) Engine */
+    function updateVoiceButtonUI() {
+      const btn = document.getElementById("voiceToggleBtn");
+      if (btn) {
+        btn.innerText = voiceEnabled ? "🔊" : "🔇";
+      }
+    }
+
+    function toggleVoiceSetting() {
+      voiceEnabled = !voiceEnabled;
+      localStorage.setItem("ymt_voice", voiceEnabled ? "true" : "false");
+      updateVoiceButtonUI();
+      if (voiceEnabled) {
+        speakAnnouncement("यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस अमळनेर. आवाज सुरू आहे.", true);
+      } else if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakAnnouncement(marathiText, forceSpeak) {
+      if (!voiceEnabled && !forceSpeak) return;
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(marathiText);
+        const voices = window.speechSynthesis.getVoices();
+        const mrVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("mr"));
+        const hiVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("hi"));
+        if (mrVoice) {
+          utterance.voice = mrVoice;
+          utterance.lang = mrVoice.lang;
+        } else if (hiVoice) {
+          utterance.voice = hiVoice;
+          utterance.lang = hiVoice.lang;
+        } else {
+          utterance.lang = "mr-IN";
+        }
+        utterance.rate = 0.94;
+        utterance.pitch = 1.0;
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {}
+    }
+
+    function buildBookingAnnouncement(bookingObj) {
+      if (!bookingObj) return "";
+      const otpDigitsSpoken = String(bookingObj.rideOtp || "").split("").join(" ");
+      return `नमस्कार ${bookingObj.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस अमळनेर मध्ये तुमचे बुकिंग यशस्वीरित्या नोंदवले गेले आहे. तुमचा कन्फर्मेशन ओटीपी ${otpDigitsSpoken} आहे. गाडी आल्यावर प्रवास सुरू करण्यासाठी हा ओटीपी ड्रायव्हरला सांगा.`;
+    }
+
+    function replayBookingVoice() {
+      if (lastConfirmedBooking) {
+        speakAnnouncement(buildBookingAnnouncement(lastConfirmedBooking), true);
+      }
+    }
+
+    function testVoiceAnnouncement() {
+      speakAnnouncement("नमस्कार, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस अमळनेर. व्हॉईस अनाउन्समेंट व्यवस्थित सुरू आहे.", true);
+    }
+
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+      window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    }
+
+    /* Direct Screen Controller */
     function setScreen(screenName) {
       activeScreen = screenName;
 
@@ -768,7 +859,6 @@
       setScreen("home");
     }
 
-    /* Reset temporary modals/screens when app is reopened from background */
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         if (activeScreen === "pin" || activeScreen === "otp" || activeScreen === "done" || activeScreen === "map") {
@@ -1000,6 +1090,7 @@
 
       bookings.unshift(pendingBooking);
       localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
+      lastConfirmedBooking = pendingBooking;
 
       document.getElementById("confBookingId").innerText = pendingBooking.id;
       document.getElementById("confRideOtp").innerText = pendingBooking.rideOtp;
@@ -1038,6 +1129,7 @@
       userGpsCoords = null;
 
       setScreen("done");
+      speakAnnouncement(buildBookingAnnouncement(lastConfirmedBooking), false);
     }
 
     function verifyAdminPin() {
@@ -1208,6 +1300,7 @@
         bookings[idx].status = "प्रवास सुरू (On Trip)";
         bookings[idx].otpVerified = true;
         localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
+        speakAnnouncement("कन्फर्मेशन ओटीपी बरोबर आहे. प्रवास सुरू झाला आहे.", false);
         alert("✅ कन्फर्मेशन OTP बरोबर आहे! प्रवास सुरू (On Trip) नोंदवला गेला.");
         renderAdminBookings();
       } else {
@@ -1401,12 +1494,7 @@
       }
     }
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
-      });
-    }
-
+    updateVoiceButtonUI();
     renderVehicles();
     updateFare();
     setScreen("home");
