@@ -13,6 +13,7 @@
       --primary: #0f4c81;
       --primary-dark: #093256;
       --whatsapp: #16a34a;
+      --sms: #0284c7;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
@@ -228,7 +229,7 @@
       padding: 12px;
       border: none;
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -237,6 +238,8 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-whatsapp { background: var(--whatsapp); color: #fff; margin-top: 10px; }
+    .btn-sms { background: var(--sms); color: #fff; margin-top: 8px; }
+    .btn-call { background: #334155; color: #fff; margin-top: 8px; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); margin-top: 8px; }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; width: auto; border-radius: 7px; border: none; cursor: pointer; }
 
@@ -433,11 +436,14 @@
       </div>
 
       <div id="confSummary" style="background:#f8fafc; padding:12px; border-radius:10px; font-size:0.9rem; line-height:1.6; border:1px solid #e2e8f0;"></div>
-      <a id="whatsappSendLink" href="#" class="btn btn-whatsapp">📲 WhatsApp वर बुकिंग तपशील पाठवा</a>
+
+      <a id="whatsappSendLink" href="#" class="btn btn-whatsapp">📲 WhatsApp वर बुकिंग पाठवा</a>
+      <a id="smsSendLink" href="#" class="btn btn-sms">📩 WhatsApp नसल्यास SMS ने पाठवा</a>
+      <a id="callOfficeLink" href="#" class="btn btn-call">📞 ऑफिसला थेट कॉल करा</a>
       <button class="btn btn-outline" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन / नवीन बुकिंग</button>
     </div>
 
-    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • आवृत्ती 2.4</div>
+    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • आवृत्ती 2.5</div>
   </main>
 
   <!-- अ‍ॅडमिन पॅनेल विभाग -->
@@ -524,7 +530,7 @@
       <!-- टॅब ३: दर व सेटिंग्ज + बॅकअप -->
       <div id="adminSettingsTab" class="hidden">
         <div class="form-group">
-          <label>डिस्पॅच WhatsApp नंबर (91 सह, उदा. 919823012345)</label>
+          <label>ऑफिस WhatsApp / SMS नंबर (91 सह, उदा. 919823012345)</label>
           <input type="tel" id="cfgWhatsapp" />
         </div>
         <div class="form-group">
@@ -881,8 +887,12 @@
         `Google Maps मार्ग: ${pendingBooking.mapLink}\n` +
         `सूचना: ${pendingBooking.notes}`;
 
-      const waUrl = `https://api.whatsapp.com/send?phone=${config.whatsappNumber}&text=${encodeURIComponent(waMsg)}`;
-      document.getElementById("whatsappSendLink").href = waUrl;
+      const smsMsg = `यश ट्रान्सपोर्ट बुकिंग: ${pendingBooking.id}, OTP: ${pendingBooking.rideOtp}, गाडी: ${pendingBooking.vehicleName}, ग्राहक: ${pendingBooking.customerName} (${pendingBooking.customerPhone}), ${pendingBooking.pickup} ते ${pendingBooking.drop}, भाडे: Rs.${pendingBooking.fare}`;
+
+      const officeNum = config.whatsappNumber.replace(/\D/g, "");
+      document.getElementById("whatsappSendLink").href = `https://api.whatsapp.com/send?phone=${officeNum}&text=${encodeURIComponent(waMsg)}`;
+      document.getElementById("smsSendLink").href = `sms:+${officeNum}?body=${encodeURIComponent(smsMsg)}`;
+      document.getElementById("callOfficeLink").href = `tel:+${officeNum}`;
 
       document.getElementById("custName").value = "";
       document.getElementById("custPhone").value = "";
@@ -1070,6 +1080,8 @@
 
         const custWaMsg = `नमस्कार ${b.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस (अमळनेर) तर्फे तुमचे बुकिंग (${b.id} - ${b.vehicleName}) कन्फर्म झाले आहे.${driverDetailLine}\n🔐 कन्फर्मेशन OTP: ${rideOtpDisplay} (गाडी आल्यावर प्रवास सुरू करण्यासाठी हा OTP ड्रायव्हरला सांगा).\nगाडी लवकरच ${b.pickup} येथे पोहोचेल.`;
 
+        const custSmsMsg = `यश ट्रान्सपोर्ट अमळनेर: बुकिंग ${b.id} कन्फर्म. ${assignedDriver ? `ड्रायव्हर: ${assignedDriver.name} (${assignedDriver.phone}), गाडी: ${assignedDriver.vehicleNo}. ` : ""}कन्फर्मेशन OTP: ${rideOtpDisplay}`;
+
         const drvDutyMsg = `*नवीन ड्युटी - यश ट्रान्सपोर्ट*\nबुकिंग: ${b.id}\nग्राहक: ${b.customerName} (${b.customerPhone})\nपिकअप: ${b.pickup}\nड्रॉप: ${b.drop}\nभाडे: ₹${b.fare}\nमॅप: ${b.mapLink || ""}\n⚠️ प्रवास सुरू करण्यापूर्वी ग्राहकाकडून ४ अंकी कन्फर्मेशन OTP विचारून खात्री करा.`;
 
         const drvAskLocMsg = assignedDriver
@@ -1112,8 +1124,9 @@
                 <option ${b.status === "पूर्ण (Completed)" ? "selected" : ""}>पूर्ण (Completed)</option>
                 <option ${b.status === "रद्द (Cancelled)" ? "selected" : ""}>रद्द (Cancelled)</option>
               </select>
-              <a href="tel:+91${b.customerPhone}" class="mini-btn" style="background:#0284c7;">📞 ग्राहक</a>
-              <a href="https://api.whatsapp.com/send?phone=91${b.customerPhone}&text=${encodeURIComponent(custWaMsg)}" class="mini-btn" style="background:#16a34a;">💬 ग्राहक WA</a>
+              <a href="tel:+91${b.customerPhone}" class="mini-btn" style="background:#334155;">📞 कॉल</a>
+              <a href="https://api.whatsapp.com/send?phone=91${b.customerPhone}&text=${encodeURIComponent(custWaMsg)}" class="mini-btn" style="background:#16a34a;">💬 WA</a>
+              <a href="sms:+91${b.customerPhone}?body=${encodeURIComponent(custSmsMsg)}" class="mini-btn" style="background:#0284c7;">📩 SMS</a>
               ${drvWaBtns}
               <button class="mini-btn" style="background:#dc2626;" onclick="deleteBooking(${idx})">🗑️</button>
             </div>
