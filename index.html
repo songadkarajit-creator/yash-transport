@@ -196,6 +196,32 @@
     .fare-box span { font-size: 0.88rem; color: #166534; font-weight: 600; }
     .fare-amount { font-size: 1.3rem; font-weight: 700; color: #15803d; }
 
+    /* Ride Confirmation OTP Box */
+    .ride-otp-box {
+      background: #fef3c7;
+      border: 2px dashed #d97706;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .ride-otp-box .otp-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #92400e;
+    }
+    .ride-otp-box .otp-code {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 5px;
+      color: #b45309;
+      margin: 4px 0;
+    }
+    .ride-otp-box .otp-note {
+      font-size: 0.74rem;
+      color: #78350f;
+    }
+
     /* Buttons */
     .btn {
       width: 100%;
@@ -279,6 +305,16 @@
       border-top: 1px dashed #cbd5e1;
       font-size: 0.8rem;
       color: #334155;
+    }
+    .otp-verify-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+      background: #fffbeb;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #fde68a;
     }
     .admin-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
     .mini-btn {
@@ -383,17 +419,25 @@
 
     <!-- बुकिंग कन्फर्मेशन स्क्रीन -->
     <div id="confirmationSection" class="card hidden">
-      <div style="text-align:center; margin-bottom:14px;">
-        <div style="font-size:2.5rem;">✅</div>
+      <div style="text-align:center; margin-bottom:12px;">
+        <div style="font-size:2.4rem;">✅</div>
         <h2 style="color:#15803d; font-size:1.2rem;">बुकिंग यशस्वीरित्या नोंदवले गेले!</h2>
         <p style="font-size:0.85rem; color:var(--muted);">बुकिंग आयडी: <strong id="confBookingId"></strong></p>
       </div>
+
+      <!-- ड्रायव्हरला सांगण्याचा राईड कन्फर्मेशन OTP -->
+      <div class="ride-otp-box">
+        <div class="otp-label">🔐 ड्रायव्हर आल्यावर देण्याचा कन्फर्मेशन OTP</div>
+        <div class="otp-code" id="confRideOtp">----</div>
+        <div class="otp-note">गाडी तुमच्या पिकअप ठिकाणी आल्यावर प्रवास सुरू करण्यासाठी हा OTP ड्रायव्हरला सांगा.</div>
+      </div>
+
       <div id="confSummary" style="background:#f8fafc; padding:12px; border-radius:10px; font-size:0.9rem; line-height:1.6; border:1px solid #e2e8f0;"></div>
       <a id="whatsappSendLink" href="#" class="btn btn-whatsapp">📲 WhatsApp वर बुकिंग तपशील पाठवा</a>
       <button class="btn btn-outline" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन / नवीन बुकिंग</button>
     </div>
 
-    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • आवृत्ती 2.3</div>
+    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • आवृत्ती 2.4</div>
   </main>
 
   <!-- अ‍ॅडमिन पॅनेल विभाग -->
@@ -616,7 +660,6 @@
     window.addEventListener("hashchange", applyScreenFromHash);
     window.addEventListener("popstate", applyScreenFromHash);
 
-    /* When app is minimized via Back/Home button and reopened, return cleanly to Home */
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         const hash = window.location.hash.replace("#", "");
@@ -778,6 +821,8 @@
       const routeMapUrl = `https://www.google.com/maps/dir/?api=1&origin=${originParam}&destination=${encodeURIComponent(drop + ", Amalner")}`;
 
       const fare = updateFare();
+      const generatedRideOtp = Math.floor(1000 + Math.random() * 9000).toString();
+
       pendingBooking = {
         id: "YMT-" + Date.now().toString().slice(-4),
         date: new Date().toLocaleString("mr-IN"),
@@ -792,6 +837,8 @@
         notes: notes || "काही नाही",
         mapLink: routeMapUrl,
         driverId: "",
+        rideOtp: generatedRideOtp,
+        otpVerified: false,
         status: "नवीन (Pending)"
       };
 
@@ -813,6 +860,7 @@
       localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
 
       document.getElementById("confBookingId").innerText = pendingBooking.id;
+      document.getElementById("confRideOtp").innerText = pendingBooking.rideOtp;
       document.getElementById("confSummary").innerHTML = `
         <strong>वाहन:</strong> ${pendingBooking.vehicleName}<br/>
         <strong>नाव:</strong> ${pendingBooking.customerName} (${pendingBooking.customerPhone})<br/>
@@ -824,6 +872,7 @@
 
       const waMsg = `*नवीन बुकिंग - यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस*\n` +
         `बुकिंग आयडी: ${pendingBooking.id}\n` +
+        `कन्फर्मेशन OTP: ${pendingBooking.rideOtp}\n` +
         `वाहन: ${pendingBooking.vehicleName}\n` +
         `ग्राहक: ${pendingBooking.customerName} (${pendingBooking.customerPhone})\n` +
         `पिकअप: ${pendingBooking.pickup}\n` +
@@ -950,34 +999,57 @@
         list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:16px;">अद्याप कोणताही ड्रायव्हर जोडलेला नाही.</p>`;
         return;
       }
-      list.innerHTML = drivers.map((d, idx) => `
-        <div class="driver-item">
-          <div class="booking-header">
-            <span>🧑‍✈️ ${d.name} (${d.phone})</span>
-            <span style="color:var(--primary);">${d.vehicleNo}</span>
+      list.innerHTML = drivers.map((d, idx) => {
+        const askLocMsg = `नमस्कार ${d.name}, यश ट्रान्सपोर्ट ऑफिसमधून संदेश: तुम्ही सध्या कोणत्या एरियात आहात? कृपया येथे तुमचे WhatsApp Live Location पाठवा.`;
+        return `
+          <div class="driver-item">
+            <div class="booking-header">
+              <span>🧑‍✈️ ${d.name} (${d.phone})</span>
+              <span style="color:var(--primary);">${d.vehicleNo}</span>
+            </div>
+            <div>🚗 <strong>${d.vehicleType}</strong> | 🏠 ${d.address}</div>
+            <div class="doc-grid">
+              <div><strong>आधार:</strong> ${d.aadhaar}</div>
+              <div><strong>लायसन्स:</strong> ${d.license}</div>
+              <div><strong>आर.सी. (RC):</strong> ${d.rcNo}</div>
+              <div><strong>आयडी:</strong> ${d.id}</div>
+            </div>
+            <div class="admin-actions">
+              <a href="tel:+91${d.phone}" class="mini-btn" style="background:#0284c7;">📞 कॉल</a>
+              <a href="https://api.whatsapp.com/send?phone=91${d.phone}&text=${encodeURIComponent(askLocMsg)}" class="mini-btn" style="background:#7c3aed;">📍 लोकेशन विचारा</a>
+              <button type="button" class="mini-btn" style="background:#d97706;" onclick="editDriver(${idx})">✏️ एडिट</button>
+              <button type="button" class="mini-btn" style="background:#dc2626;" onclick="deleteDriver(${idx})">🗑️</button>
+            </div>
           </div>
-          <div>🚗 <strong>${d.vehicleType}</strong> | 🏠 ${d.address}</div>
-          <div class="doc-grid">
-            <div><strong>आधार:</strong> ${d.aadhaar}</div>
-            <div><strong>लायसन्स:</strong> ${d.license}</div>
-            <div><strong>आर.सी. (RC):</strong> ${d.rcNo}</div>
-            <div><strong>आयडी:</strong> ${d.id}</div>
-          </div>
-          <div class="admin-actions">
-            <a href="tel:+91${d.phone}" class="mini-btn" style="background:#0284c7;">📞 कॉल</a>
-            <a href="https://api.whatsapp.com/send?phone=91${d.phone}" class="mini-btn" style="background:#16a34a;">💬 WhatsApp</a>
-            <button type="button" class="mini-btn" style="background:#d97706;" onclick="editDriver(${idx})">✏️ एडिट</button>
-            <button type="button" class="mini-btn" style="background:#dc2626;" onclick="deleteDriver(${idx})">🗑️</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    /* Bookings List */
+    /* Bookings List & Ride OTP Verification */
     function assignDriverToBooking(idx, driverId) {
       bookings[idx].driverId = driverId;
       localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
       renderAdminBookings();
+    }
+
+    function verifyRideOtp(idx) {
+      const input = document.getElementById(`rideOtpInput_${idx}`);
+      if (!input) return;
+      const entered = input.value.trim();
+      const actual = bookings[idx].rideOtp;
+      if (!actual) {
+        alert("या जुन्या बुकिंगसाठी राईड OTP उपलब्ध नाही.");
+        return;
+      }
+      if (entered === actual) {
+        bookings[idx].status = "प्रवास सुरू (On Trip)";
+        bookings[idx].otpVerified = true;
+        localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
+        alert("✅ कन्फर्मेशन OTP बरोबर आहे! प्रवास सुरू (On Trip) नोंदवला गेला.");
+        renderAdminBookings();
+      } else {
+        alert("❌ चुकीचा OTP! कृपया ग्राहकाकडून अचूक ४ अंकी OTP तपासा.");
+      }
     }
 
     function renderAdminBookings() {
@@ -991,15 +1063,31 @@
         const driverOptions = `<option value="">-- ड्रायव्हर निवडा --</option>` +
           drivers.map(d => `<option value="${d.id}" ${b.driverId === d.id ? "selected" : ""}>${d.name} (${d.vehicleNo})</option>`).join("");
 
+        const rideOtpDisplay = b.rideOtp || "----";
         const driverDetailLine = assignedDriver
           ? `\nड्रायव्हर: ${assignedDriver.name} (${assignedDriver.phone})\nगाडी नंबर: ${assignedDriver.vehicleNo}`
           : "";
 
-        const custWaMsg = `नमस्कार ${b.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस (अमळनेर) तर्फे तुमचे बुकिंग (${b.id} - ${b.vehicleName}) कन्फर्म झाले आहे.${driverDetailLine}\nगाडी लवकरच ${b.pickup} येथे पोहोचेल.`;
+        const custWaMsg = `नमस्कार ${b.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस (अमळनेर) तर्फे तुमचे बुकिंग (${b.id} - ${b.vehicleName}) कन्फर्म झाले आहे.${driverDetailLine}\n🔐 कन्फर्मेशन OTP: ${rideOtpDisplay} (गाडी आल्यावर प्रवास सुरू करण्यासाठी हा OTP ड्रायव्हरला सांगा).\nगाडी लवकरच ${b.pickup} येथे पोहोचेल.`;
 
-        const drvWaBtn = assignedDriver
-          ? `<a href="https://api.whatsapp.com/send?phone=91${assignedDriver.phone}&text=${encodeURIComponent(`*नवीन ड्युटी - यश ट्रान्सपोर्ट*\nबुकिंग: ${b.id}\nग्राहक: ${b.customerName} (${b.customerPhone})\nपिकअप: ${b.pickup}\nड्रॉप: ${b.drop}\nभाडे: ₹${b.fare}\nमॅप: ${b.mapLink || ""}`)}" class="mini-btn" style="background:#7c3aed;">📲 ड्रायव्हरला पाठवा</a>`
+        const drvDutyMsg = `*नवीन ड्युटी - यश ट्रान्सपोर्ट*\nबुकिंग: ${b.id}\nग्राहक: ${b.customerName} (${b.customerPhone})\nपिकअप: ${b.pickup}\nड्रॉप: ${b.drop}\nभाडे: ₹${b.fare}\nमॅप: ${b.mapLink || ""}\n⚠️ प्रवास सुरू करण्यापूर्वी ग्राहकाकडून ४ अंकी कन्फर्मेशन OTP विचारून खात्री करा.`;
+
+        const drvAskLocMsg = assignedDriver
+          ? `नमस्कार ${assignedDriver.name}, बुकिंग ${b.id} साठी तुम्ही सध्या कोणत्या एरियात आहात? कृपया WhatsApp Live Location पाठवा.`
           : "";
+
+        const drvWaBtns = assignedDriver
+          ? `<a href="https://api.whatsapp.com/send?phone=91${assignedDriver.phone}&text=${encodeURIComponent(drvDutyMsg)}" class="mini-btn" style="background:#7c3aed;">📲 ड्रायव्हरला ड्युटी</a>` +
+            `<a href="https://api.whatsapp.com/send?phone=91${assignedDriver.phone}&text=${encodeURIComponent(drvAskLocMsg)}" class="mini-btn" style="background:#0d9488;">📍 लोकेशन</a>`
+          : "";
+
+        const otpVerifyBlock = b.otpVerified
+          ? `<div style="margin-top:6px; font-size:0.78rem; color:#15803d; font-weight:700;">✅ कन्फर्मेशन OTP (${rideOtpDisplay}) पडताळणी पूर्ण</div>`
+          : `<div class="otp-verify-row">
+               <span style="font-size:0.76rem; font-weight:700; color:#92400e;">🔐 OTP: ${rideOtpDisplay}</span>
+               <input type="tel" id="rideOtpInput_${idx}" maxlength="4" placeholder="ग्राहकाचा OTP" style="padding:4px 6px; font-size:0.8rem; width:105px;" />
+               <button type="button" class="mini-btn" style="background:#d97706;" onclick="verifyRideOtp(${idx})">तपासा</button>
+             </div>`;
 
         return `
           <div class="booking-item">
@@ -1010,6 +1098,7 @@
             <div><strong>${b.customerName}</strong> (${b.customerPhone})</div>
             <div>📍 ${b.pickup} ➔ ${b.drop} (${b.distance} किमी)</div>
             <div style="font-size:0.78rem; color:var(--muted);">वेळ: ${b.date} | सूचना: ${b.notes}</div>
+            ${otpVerifyBlock}
             <div style="margin-top:6px;">
               <select onchange="assignDriverToBooking(${idx}, this.value)" style="padding:5px 8px; font-size:0.82rem;">
                 ${driverOptions}
@@ -1019,12 +1108,13 @@
               <select onchange="updateBookingStatus(${idx}, this.value)" style="width:auto; padding:4px 8px; font-size:0.8rem;">
                 <option ${b.status === "नवीन (Pending)" ? "selected" : ""}>नवीन (Pending)</option>
                 <option ${b.status === "कन्फर्म (Confirmed)" ? "selected" : ""}>कन्फर्म (Confirmed)</option>
+                <option ${b.status === "प्रवास सुरू (On Trip)" ? "selected" : ""}>प्रवास सुरू (On Trip)</option>
                 <option ${b.status === "पूर्ण (Completed)" ? "selected" : ""}>पूर्ण (Completed)</option>
                 <option ${b.status === "रद्द (Cancelled)" ? "selected" : ""}>रद्द (Cancelled)</option>
               </select>
               <a href="tel:+91${b.customerPhone}" class="mini-btn" style="background:#0284c7;">📞 ग्राहक</a>
               <a href="https://api.whatsapp.com/send?phone=91${b.customerPhone}&text=${encodeURIComponent(custWaMsg)}" class="mini-btn" style="background:#16a34a;">💬 ग्राहक WA</a>
-              ${drvWaBtn}
+              ${drvWaBtns}
               <button class="mini-btn" style="background:#dc2626;" onclick="deleteBooking(${idx})">🗑️</button>
             </div>
           </div>
