@@ -262,13 +262,14 @@
       line-height: 1.5;
     }
     .booking-header { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
-    .driver-form-box {
+    .driver-form-box, .backup-box {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
       padding: 12px;
-      margin-bottom: 14px;
+      margin-top: 14px;
     }
+    .driver-form-box { margin-top: 0; margin-bottom: 14px; }
     .doc-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -389,10 +390,10 @@
       </div>
       <div id="confSummary" style="background:#f8fafc; padding:12px; border-radius:10px; font-size:0.9rem; line-height:1.6; border:1px solid #e2e8f0;"></div>
       <a id="whatsappSendLink" href="#" class="btn btn-whatsapp">📲 WhatsApp वर बुकिंग तपशील पाठवा</a>
-      <button class="btn btn-outline" onclick="goBackToHome()">⬅️ मागे जा / नवीन बुकिंग</button>
+      <button class="btn btn-outline" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन / नवीन बुकिंग</button>
     </div>
 
-    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • आवृत्ती 2.2</div>
+    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • आवृत्ती 2.3</div>
   </main>
 
   <!-- अ‍ॅडमिन पॅनेल विभाग -->
@@ -400,7 +401,7 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <div class="section-title" style="margin:0;">⚙️ अ‍ॅडमिन नियंत्रण कक्ष</div>
-        <button class="btn-danger" onclick="goBackToHome()">⬅️ मागे जा</button>
+        <button class="btn-danger" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन</button>
       </div>
 
       <div class="tabs">
@@ -476,7 +477,7 @@
         <div id="driversList"></div>
       </div>
 
-      <!-- टॅब ३: दर व सेटिंग्ज -->
+      <!-- टॅब ३: दर व सेटिंग्ज + बॅकअप -->
       <div id="adminSettingsTab" class="hidden">
         <div class="form-group">
           <label>डिस्पॅच WhatsApp नंबर (91 सह, उदा. 919823012345)</label>
@@ -488,6 +489,16 @@
         </div>
         <div id="vehicleRateSettings"></div>
         <button class="btn btn-primary" onclick="saveAdminSettings()">सेटिंग्ज सेव्ह करा</button>
+
+        <div class="backup-box">
+          <div style="font-weight:700; color:var(--primary-dark); margin-bottom:4px;">💾 डेटा बॅकअप आणि रिस्टोअर</div>
+          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">सर्व ड्रायव्हर माहिती व दर सुरक्षित ठेवण्यासाठी बॅकअप कोड कॉपी करून WhatsApp वर सेव्ह करा.</p>
+          <textarea id="backupDataBox" rows="3" placeholder="येथे बॅकअप कोड दिसेल किंवा जुना कोड पेस्ट करा..." style="font-size:0.78rem; margin-bottom:8px;"></textarea>
+          <div class="two-col">
+            <button type="button" class="btn btn-outline" style="margin-top:0; padding:8px; font-size:0.84rem;" onclick="exportBackupData()">📤 बॅकअप कॉपी करा</button>
+            <button type="button" class="btn btn-primary" style="padding:8px; font-size:0.84rem;" onclick="importBackupData()">📥 डेटा रिस्टोअर करा</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -540,7 +551,7 @@
     let userGpsCoords = null;
     let editingDriverIdx = -1;
 
-    /* Hash + Back Navigation for Android WebView */
+    /* Screen & Back Navigation Controller */
     function updateHeaderButton() {
       const btn = document.getElementById("headerActionBtn");
       const inAdmin = !document.getElementById("adminView").classList.contains("hidden");
@@ -550,12 +561,21 @@
       const inOtp = document.getElementById("otpModal").style.display === "flex";
 
       if (inAdmin || inConf || inMap || inPin || inOtp) {
-        btn.innerText = "⬅️ मागे जा";
+        btn.innerText = "⬅️ मुख्य स्क्रीन";
         btn.classList.add("back-mode");
       } else {
         btn.innerText = "🔒 अ‍ॅडमिन";
         btn.classList.remove("back-mode");
       }
+    }
+
+    function navigateToScreen(screenName) {
+      if (screenName) {
+        history.pushState({ view: screenName }, "", "#" + screenName);
+      } else {
+        history.replaceState({ view: "" }, "", window.location.pathname + window.location.search);
+      }
+      applyScreenFromHash();
     }
 
     function applyScreenFromHash() {
@@ -594,6 +614,17 @@
     }
 
     window.addEventListener("hashchange", applyScreenFromHash);
+    window.addEventListener("popstate", applyScreenFromHash);
+
+    /* When app is minimized via Back/Home button and reopened, return cleanly to Home */
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        const hash = window.location.hash.replace("#", "");
+        if (hash === "done" || hash === "otp" || hash === "pin" || hash === "map") {
+          navigateToScreen("");
+        }
+      }
+    });
 
     function handleHeaderBtn() {
       const hash = window.location.hash.replace("#", "");
@@ -601,19 +632,12 @@
         goBackToHome();
       } else {
         document.getElementById("adminPinInput").value = "";
-        window.location.hash = "pin";
+        navigateToScreen("pin");
       }
     }
 
     function goBackToHome() {
-      if (window.location.hash) {
-        history.back();
-        setTimeout(() => {
-          if (window.location.hash) window.location.hash = "";
-        }, 120);
-      } else {
-        applyScreenFromHash();
-      }
+      navigateToScreen("");
     }
 
     /* GPS Location Permission & Fetch */
@@ -664,7 +688,7 @@
     function toggleEmbedMap() {
       const isHidden = document.getElementById("embedMapBox").classList.contains("hidden");
       if (isHidden) {
-        window.location.hash = "map";
+        navigateToScreen("map");
       } else {
         goBackToHome();
       }
@@ -775,7 +799,7 @@
       document.getElementById("otpPhoneDisplay").innerText = phone;
       document.getElementById("generatedOtpHint").innerText = `तुमचा पडताळणी OTP: ${currentOtp}`;
       document.getElementById("otpInput").value = "";
-      window.location.hash = "otp";
+      navigateToScreen("otp");
     }
 
     function verifyOtpAndBook() {
@@ -818,7 +842,7 @@
       document.getElementById("tripNotes").value = "";
       userGpsCoords = null;
 
-      window.location.hash = "done";
+      navigateToScreen("done");
     }
 
     function verifyAdminPin() {
@@ -830,7 +854,7 @@
       renderAdminBookings();
       renderDrivers();
       loadAdminSettings();
-      window.location.hash = "admin";
+      navigateToScreen("admin");
     }
 
     function switchAdminTab(tab) {
@@ -949,7 +973,7 @@
       `).join("");
     }
 
-    /* Bookings List with Driver Assignment */
+    /* Bookings List */
     function assignDriverToBooking(idx, driverId) {
       bookings[idx].driverId = driverId;
       localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
@@ -1067,6 +1091,50 @@
 
       localStorage.setItem("ymt_config", JSON.stringify(config));
       alert("नवीन दर आणि सेटिंग्ज यशस्वीरित्या सेव्ह झाले!");
+    }
+
+    /* Backup & Restore */
+    function exportBackupData() {
+      const payload = JSON.stringify({ config, drivers, bookings });
+      const box = document.getElementById("backupDataBox");
+      box.value = payload;
+      box.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).catch(() => {});
+      }
+      alert("बॅकअप कोड तयार व कॉपी झाला आहे! हा कोड तुमच्या WhatsApp वर पेस्ट करून सुरक्षित ठेवा.");
+    }
+
+    function importBackupData() {
+      const raw = document.getElementById("backupDataBox").value.trim();
+      if (!raw) {
+        alert("आधी वरील रकान्यात तुमचा जुना बॅकअप कोड पेस्ट करा.");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.config) {
+          config = parsed.config;
+          localStorage.setItem("ymt_config", JSON.stringify(config));
+        }
+        if (Array.isArray(parsed.drivers)) {
+          drivers = parsed.drivers;
+          localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
+        }
+        if (Array.isArray(parsed.bookings)) {
+          bookings = parsed.bookings;
+          localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
+        }
+        loadAdminSettings();
+        renderDrivers();
+        renderAdminBookings();
+        alert("सर्व डेटा यशस्वीरित्या रिस्टोअर झाला!");
+      } catch (e) {
+        alert("चुकीचा बॅकअप कोड! कृपया संपूर्ण कोड अचूक पेस्ट करा.");
+      }
     }
 
     if ("serviceWorker" in navigator) {
