@@ -103,9 +103,81 @@
       outline: none;
       background: #fff;
     }
+    input[type="file"] {
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
 
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Driver Photo Upload & Avatar */
+    .photo-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 11px;
+    }
+    .photo-preview-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: #eff6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .photo-preview-box img, .drv-avatar {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .drv-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .drv-avatar-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .assigned-drv-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 6px 8px;
+      border-radius: 8px;
+      margin-top: 6px;
+      font-size: 0.8rem;
+    }
+    .assigned-drv-badge img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--primary);
+    }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .chip {
@@ -443,7 +515,7 @@
       <button class="btn btn-outline" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन / नवीन बुकिंग</button>
     </div>
 
-    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • आवृत्ती 2.5</div>
+    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • आवृत्ती 2.6</div>
   </main>
 
   <!-- अ‍ॅडमिन पॅनेल विभाग -->
@@ -469,6 +541,16 @@
       <div id="adminDriversTab" class="hidden">
         <div class="driver-form-box">
           <div style="font-weight:700; color:var(--primary-dark); margin-bottom:8px;" id="driverFormTitle">➕ नवीन ड्रायव्हर जोडा</div>
+
+          <!-- ड्रायव्हरचा फोटो अपलोड विभाग -->
+          <div class="photo-upload-row">
+            <div class="photo-preview-box" id="drvPhotoPreview">🧑‍✈️</div>
+            <div style="flex:1;">
+              <label for="drvPhotoInput" style="margin-bottom:4px;">📷 ड्रायव्हरचा फोटो निवडा (ऐच्छिक)</label>
+              <input type="file" id="drvPhotoInput" accept="image/*" onchange="handleDriverPhoto(event)" />
+              <button type="button" id="removeDrvPhotoBtn" class="mini-btn hidden" style="background:#dc2626; margin-top:6px;" onclick="removeDriverPhoto()">✖ फोटो काढा</button>
+            </div>
+          </div>
 
           <div class="two-col">
             <div class="form-group">
@@ -505,11 +587,11 @@
           <div class="two-col">
             <div class="form-group">
               <label>आधार नंबर (Aadhaar No.)</label>
-              <input type="tel" id="drvAadhaar" maxlength="12" placeholder="१२ अंकी आधार नंबर" />
+              <input type="tel" id="drvAadhaar" maxlength="12" placeholder="आधार क्रमांक टाका" />
             </div>
             <div class="form-group">
               <label>लायसन्स नंबर (License No.)</label>
-              <input type="text" id="drvLicense" placeholder="उदा. MH19 20200012345" style="text-transform:uppercase;" />
+              <input type="text" id="drvLicense" placeholder="लायसन्स क्रमांक टाका" style="text-transform:uppercase;" />
             </div>
           </div>
 
@@ -542,7 +624,7 @@
 
         <div class="backup-box">
           <div style="font-weight:700; color:var(--primary-dark); margin-bottom:4px;">💾 डेटा बॅकअप आणि रिस्टोअर</div>
-          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">सर्व ड्रायव्हर माहिती व दर सुरक्षित ठेवण्यासाठी बॅकअप कोड कॉपी करून WhatsApp वर सेव्ह करा.</p>
+          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">सर्व ड्रायव्हर माहिती, फोटो व दर सुरक्षित ठेवण्यासाठी बॅकअप कोड कॉपी करून WhatsApp वर सेव्ह करा.</p>
           <textarea id="backupDataBox" rows="3" placeholder="येथे बॅकअप कोड दिसेल किंवा जुना कोड पेस्ट करा..." style="font-size:0.78rem; margin-bottom:8px;"></textarea>
           <div class="two-col">
             <button type="button" class="btn btn-outline" style="margin-top:0; padding:8px; font-size:0.84rem;" onclick="exportBackupData()">📤 बॅकअप कॉपी करा</button>
@@ -600,6 +682,56 @@
     let pendingBooking = null;
     let userGpsCoords = null;
     let editingDriverIdx = -1;
+    let currentDriverPhoto = "";
+
+    /* Driver Photo Compression & Preview */
+    function handleDriverPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const MAX_SIZE = 160;
+          let w = img.width;
+          let h = img.height;
+          if (w > h) {
+            if (w > MAX_SIZE) { h = Math.round((h * MAX_SIZE) / w); w = MAX_SIZE; }
+          } else {
+            if (h > MAX_SIZE) { w = Math.round((w * MAX_SIZE) / h); h = MAX_SIZE; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          currentDriverPhoto = canvas.toDataURL("image/jpeg", 0.72);
+          updateDriverPhotoPreview();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeDriverPhoto() {
+      currentDriverPhoto = "";
+      const input = document.getElementById("drvPhotoInput");
+      if (input) input.value = "";
+      updateDriverPhotoPreview();
+    }
+
+    function updateDriverPhotoPreview() {
+      const box = document.getElementById("drvPhotoPreview");
+      const removeBtn = document.getElementById("removeDrvPhotoBtn");
+      if (!box) return;
+      if (currentDriverPhoto) {
+        box.innerHTML = `<img src="${currentDriverPhoto}" alt="ड्रायव्हर फोटो" />`;
+        if (removeBtn) removeBtn.classList.remove("hidden");
+      } else {
+        box.innerHTML = "🧑‍✈️";
+        if (removeBtn) removeBtn.classList.add("hidden");
+      }
+    }
 
     /* Screen & Back Navigation Controller */
     function updateHeaderButton() {
@@ -952,7 +1084,8 @@
         address,
         aadhaar: aadhaar || "नोंद नाही",
         license: license || "नोंद नाही",
-        rcNo: rcNo || "नोंद नाही"
+        rcNo: rcNo || "नोंद नाही",
+        photo: currentDriverPhoto
       };
 
       if (editingDriverIdx >= 0) {
@@ -961,300 +1094,16 @@
         drivers.unshift(driverObj);
       }
 
-      localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
+      try {
+        localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
+      } catch (e) {
+        alert("फोन मेमरी पूर्ण झाली आहे. कृपया जुना डेटा बॅकअप घेऊन रिकामा करा.");
+        return;
+      }
       resetDriverForm();
       renderDrivers();
-      alert("ड्रायव्हरची संपूर्ण माहिती यशस्वीरित्या सेव्ह झाली!");
+      alert("ड्रायव्हरची संपूर्ण माहिती व फोटो यशस्वीरित्या सेव्ह झाली!");
     }
 
     function editDriver(idx) {
-      const d = drivers[idx];
-      editingDriverIdx = idx;
-      document.getElementById("driverFormTitle").innerText = "✏️ ड्रायव्हर माहिती बदला";
-      document.getElementById("drvName").value = d.name;
-      document.getElementById("drvPhone").value = d.phone;
-      document.getElementById("drvVehicleType").value = d.vehicleType;
-      document.getElementById("drvVehicleNo").value = d.vehicleNo;
-      document.getElementById("drvAddress").value = d.address;
-      document.getElementById("drvAadhaar").value = d.aadhaar === "नोंद नाही" ? "" : d.aadhaar;
-      document.getElementById("drvLicense").value = d.license === "नोंद नाही" ? "" : d.license;
-      document.getElementById("drvRcNo").value = d.rcNo === "नोंद नाही" ? "" : d.rcNo;
-      document.getElementById("cancelEditDriverBtn").classList.remove("hidden");
-    }
-
-    function resetDriverForm() {
-      editingDriverIdx = -1;
-      document.getElementById("driverFormTitle").innerText = "➕ नवीन ड्रायव्हर जोडा";
-      document.getElementById("drvName").value = "";
-      document.getElementById("drvPhone").value = "";
-      document.getElementById("drvVehicleNo").value = "";
-      document.getElementById("drvAddress").value = "";
-      document.getElementById("drvAadhaar").value = "";
-      document.getElementById("drvLicense").value = "";
-      document.getElementById("drvRcNo").value = "";
-      document.getElementById("cancelEditDriverBtn").classList.add("hidden");
-    }
-
-    function deleteDriver(idx) {
-      if (confirm("या ड्रायव्हरची माहिती यादीतून काढायची का?")) {
-        drivers.splice(idx, 1);
-        localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
-        renderDrivers();
-      }
-    }
-
-    function renderDrivers() {
-      const list = document.getElementById("driversList");
-      if (drivers.length === 0) {
-        list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:16px;">अद्याप कोणताही ड्रायव्हर जोडलेला नाही.</p>`;
-        return;
-      }
-      list.innerHTML = drivers.map((d, idx) => {
-        const askLocMsg = `नमस्कार ${d.name}, यश ट्रान्सपोर्ट ऑफिसमधून संदेश: तुम्ही सध्या कोणत्या एरियात आहात? कृपया येथे तुमचे WhatsApp Live Location पाठवा.`;
-        return `
-          <div class="driver-item">
-            <div class="booking-header">
-              <span>🧑‍✈️ ${d.name} (${d.phone})</span>
-              <span style="color:var(--primary);">${d.vehicleNo}</span>
-            </div>
-            <div>🚗 <strong>${d.vehicleType}</strong> | 🏠 ${d.address}</div>
-            <div class="doc-grid">
-              <div><strong>आधार:</strong> ${d.aadhaar}</div>
-              <div><strong>लायसन्स:</strong> ${d.license}</div>
-              <div><strong>आर.सी. (RC):</strong> ${d.rcNo}</div>
-              <div><strong>आयडी:</strong> ${d.id}</div>
-            </div>
-            <div class="admin-actions">
-              <a href="tel:+91${d.phone}" class="mini-btn" style="background:#0284c7;">📞 कॉल</a>
-              <a href="https://api.whatsapp.com/send?phone=91${d.phone}&text=${encodeURIComponent(askLocMsg)}" class="mini-btn" style="background:#7c3aed;">📍 लोकेशन विचारा</a>
-              <button type="button" class="mini-btn" style="background:#d97706;" onclick="editDriver(${idx})">✏️ एडिट</button>
-              <button type="button" class="mini-btn" style="background:#dc2626;" onclick="deleteDriver(${idx})">🗑️</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    /* Bookings List & Ride OTP Verification */
-    function assignDriverToBooking(idx, driverId) {
-      bookings[idx].driverId = driverId;
-      localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-      renderAdminBookings();
-    }
-
-    function verifyRideOtp(idx) {
-      const input = document.getElementById(`rideOtpInput_${idx}`);
-      if (!input) return;
-      const entered = input.value.trim();
-      const actual = bookings[idx].rideOtp;
-      if (!actual) {
-        alert("या जुन्या बुकिंगसाठी राईड OTP उपलब्ध नाही.");
-        return;
-      }
-      if (entered === actual) {
-        bookings[idx].status = "प्रवास सुरू (On Trip)";
-        bookings[idx].otpVerified = true;
-        localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-        alert("✅ कन्फर्मेशन OTP बरोबर आहे! प्रवास सुरू (On Trip) नोंदवला गेला.");
-        renderAdminBookings();
-      } else {
-        alert("❌ चुकीचा OTP! कृपया ग्राहकाकडून अचूक ४ अंकी OTP तपासा.");
-      }
-    }
-
-    function renderAdminBookings() {
-      const list = document.getElementById("bookingsList");
-      if (bookings.length === 0) {
-        list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px;">अद्याप कोणतेही बुकिंग नोंदवलेले नाही.</p>`;
-        return;
-      }
-      list.innerHTML = bookings.map((b, idx) => {
-        const assignedDriver = drivers.find(d => d.id === b.driverId);
-        const driverOptions = `<option value="">-- ड्रायव्हर निवडा --</option>` +
-          drivers.map(d => `<option value="${d.id}" ${b.driverId === d.id ? "selected" : ""}>${d.name} (${d.vehicleNo})</option>`).join("");
-
-        const rideOtpDisplay = b.rideOtp || "----";
-        const driverDetailLine = assignedDriver
-          ? `\nड्रायव्हर: ${assignedDriver.name} (${assignedDriver.phone})\nगाडी नंबर: ${assignedDriver.vehicleNo}`
-          : "";
-
-        const custWaMsg = `नमस्कार ${b.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस (अमळनेर) तर्फे तुमचे बुकिंग (${b.id} - ${b.vehicleName}) कन्फर्म झाले आहे.${driverDetailLine}\n🔐 कन्फर्मेशन OTP: ${rideOtpDisplay} (गाडी आल्यावर प्रवास सुरू करण्यासाठी हा OTP ड्रायव्हरला सांगा).\nगाडी लवकरच ${b.pickup} येथे पोहोचेल.`;
-
-        const custSmsMsg = `यश ट्रान्सपोर्ट अमळनेर: बुकिंग ${b.id} कन्फर्म. ${assignedDriver ? `ड्रायव्हर: ${assignedDriver.name} (${assignedDriver.phone}), गाडी: ${assignedDriver.vehicleNo}. ` : ""}कन्फर्मेशन OTP: ${rideOtpDisplay}`;
-
-        const drvDutyMsg = `*नवीन ड्युटी - यश ट्रान्सपोर्ट*\nबुकिंग: ${b.id}\nग्राहक: ${b.customerName} (${b.customerPhone})\nपिकअप: ${b.pickup}\nड्रॉप: ${b.drop}\nभाडे: ₹${b.fare}\nमॅप: ${b.mapLink || ""}\n⚠️ प्रवास सुरू करण्यापूर्वी ग्राहकाकडून ४ अंकी कन्फर्मेशन OTP विचारून खात्री करा.`;
-
-        const drvAskLocMsg = assignedDriver
-          ? `नमस्कार ${assignedDriver.name}, बुकिंग ${b.id} साठी तुम्ही सध्या कोणत्या एरियात आहात? कृपया WhatsApp Live Location पाठवा.`
-          : "";
-
-        const drvWaBtns = assignedDriver
-          ? `<a href="https://api.whatsapp.com/send?phone=91${assignedDriver.phone}&text=${encodeURIComponent(drvDutyMsg)}" class="mini-btn" style="background:#7c3aed;">📲 ड्रायव्हरला ड्युटी</a>` +
-            `<a href="https://api.whatsapp.com/send?phone=91${assignedDriver.phone}&text=${encodeURIComponent(drvAskLocMsg)}" class="mini-btn" style="background:#0d9488;">📍 लोकेशन</a>`
-          : "";
-
-        const otpVerifyBlock = b.otpVerified
-          ? `<div style="margin-top:6px; font-size:0.78rem; color:#15803d; font-weight:700;">✅ कन्फर्मेशन OTP (${rideOtpDisplay}) पडताळणी पूर्ण</div>`
-          : `<div class="otp-verify-row">
-               <span style="font-size:0.76rem; font-weight:700; color:#92400e;">🔐 OTP: ${rideOtpDisplay}</span>
-               <input type="tel" id="rideOtpInput_${idx}" maxlength="4" placeholder="ग्राहकाचा OTP" style="padding:4px 6px; font-size:0.8rem; width:105px;" />
-               <button type="button" class="mini-btn" style="background:#d97706;" onclick="verifyRideOtp(${idx})">तपासा</button>
-             </div>`;
-
-        return `
-          <div class="booking-item">
-            <div class="booking-header">
-              <span>${b.id} • ${b.vehicleName}</span>
-              <span style="color:var(--primary);">₹${b.fare}</span>
-            </div>
-            <div><strong>${b.customerName}</strong> (${b.customerPhone})</div>
-            <div>📍 ${b.pickup} ➔ ${b.drop} (${b.distance} किमी)</div>
-            <div style="font-size:0.78rem; color:var(--muted);">वेळ: ${b.date} | सूचना: ${b.notes}</div>
-            ${otpVerifyBlock}
-            <div style="margin-top:6px;">
-              <select onchange="assignDriverToBooking(${idx}, this.value)" style="padding:5px 8px; font-size:0.82rem;">
-                ${driverOptions}
-              </select>
-            </div>
-            <div class="admin-actions">
-              <select onchange="updateBookingStatus(${idx}, this.value)" style="width:auto; padding:4px 8px; font-size:0.8rem;">
-                <option ${b.status === "नवीन (Pending)" ? "selected" : ""}>नवीन (Pending)</option>
-                <option ${b.status === "कन्फर्म (Confirmed)" ? "selected" : ""}>कन्फर्म (Confirmed)</option>
-                <option ${b.status === "प्रवास सुरू (On Trip)" ? "selected" : ""}>प्रवास सुरू (On Trip)</option>
-                <option ${b.status === "पूर्ण (Completed)" ? "selected" : ""}>पूर्ण (Completed)</option>
-                <option ${b.status === "रद्द (Cancelled)" ? "selected" : ""}>रद्द (Cancelled)</option>
-              </select>
-              <a href="tel:+91${b.customerPhone}" class="mini-btn" style="background:#334155;">📞 कॉल</a>
-              <a href="https://api.whatsapp.com/send?phone=91${b.customerPhone}&text=${encodeURIComponent(custWaMsg)}" class="mini-btn" style="background:#16a34a;">💬 WA</a>
-              <a href="sms:+91${b.customerPhone}?body=${encodeURIComponent(custSmsMsg)}" class="mini-btn" style="background:#0284c7;">📩 SMS</a>
-              ${drvWaBtns}
-              <button class="mini-btn" style="background:#dc2626;" onclick="deleteBooking(${idx})">🗑️</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function updateBookingStatus(idx, status) {
-      bookings[idx].status = status;
-      localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-    }
-
-    function deleteBooking(idx) {
-      if (confirm("हे बुकिंग यादीतून काढायचे का?")) {
-        bookings.splice(idx, 1);
-        localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-        renderAdminBookings();
-      }
-    }
-
-    function loadAdminSettings() {
-      document.getElementById("cfgWhatsapp").value = config.whatsappNumber;
-      document.getElementById("cfgPin").value = config.adminPin;
-      const container = document.getElementById("vehicleRateSettings");
-      container.innerHTML = Object.keys(config.vehicles).map(key => {
-        const v = config.vehicles[key];
-        return `
-          <div style="border:1px solid var(--border); padding:10px; border-radius:9px; margin-bottom:10px;">
-            <strong>${v.icon} ${v.name}</strong>
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px;">
-              <div>
-                <label style="font-size:0.75rem;">सुरुवात (₹)</label>
-                <input type="number" id="base_${key}" value="${v.base}" />
-              </div>
-              <div>
-                <label style="font-size:0.75rem;">प्रति किमी (₹)</label>
-                <input type="number" id="km_${key}" value="${v.perKm}" />
-              </div>
-              <div>
-                <label style="font-size:0.75rem;">स्थिती</label>
-                <select id="avail_${key}">
-                  <option value="true" ${v.available ? "selected" : ""}>उपलब्ध</option>
-                  <option value="false" ${!v.available ? "selected" : ""}>व्यस्त</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function saveAdminSettings() {
-      const wa = document.getElementById("cfgWhatsapp").value.trim();
-      const pin = document.getElementById("cfgPin").value.trim();
-      if (!wa || !pin) { alert("WhatsApp नंबर आणि PIN रिकामा ठेवू नका."); return; }
-      config.whatsappNumber = wa;
-      config.adminPin = pin;
-
-      Object.keys(config.vehicles).forEach(key => {
-        config.vehicles[key].base = parseFloat(document.getElementById(`base_${key}`).value) || 0;
-        config.vehicles[key].perKm = parseFloat(document.getElementById(`km_${key}`).value) || 0;
-        config.vehicles[key].available = document.getElementById(`avail_${key}`).value === "true";
-      });
-
-      localStorage.setItem("ymt_config", JSON.stringify(config));
-      alert("नवीन दर आणि सेटिंग्ज यशस्वीरित्या सेव्ह झाले!");
-    }
-
-    /* Backup & Restore */
-    function exportBackupData() {
-      const payload = JSON.stringify({ config, drivers, bookings });
-      const box = document.getElementById("backupDataBox");
-      box.value = payload;
-      box.select();
-      try {
-        document.execCommand("copy");
-      } catch (e) {}
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(payload).catch(() => {});
-      }
-      alert("बॅकअप कोड तयार व कॉपी झाला आहे! हा कोड तुमच्या WhatsApp वर पेस्ट करून सुरक्षित ठेवा.");
-    }
-
-    function importBackupData() {
-      const raw = document.getElementById("backupDataBox").value.trim();
-      if (!raw) {
-        alert("आधी वरील रकान्यात तुमचा जुना बॅकअप कोड पेस्ट करा.");
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed.config) {
-          config = parsed.config;
-          localStorage.setItem("ymt_config", JSON.stringify(config));
-        }
-        if (Array.isArray(parsed.drivers)) {
-          drivers = parsed.drivers;
-          localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
-        }
-        if (Array.isArray(parsed.bookings)) {
-          bookings = parsed.bookings;
-          localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
-        }
-        loadAdminSettings();
-        renderDrivers();
-        renderAdminBookings();
-        alert("सर्व डेटा यशस्वीरित्या रिस्टोअर झाला!");
-      } catch (e) {
-        alert("चुकीचा बॅकअप कोड! कृपया संपूर्ण कोड अचूक पेस्ट करा.");
-      }
-    }
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
-      });
-    }
-
-    if (window.location.hash) {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
-    renderVehicles();
-    updateFare();
-    updateHeaderButton();
-    window.addEventListener("load", () => {
-      requestUserGPS(false);
-    });
-  </script>
-</body>
-</html>
+      const
