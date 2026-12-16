@@ -3,54 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f4c81" />
+  <meta name="theme-color" content="#b91c1c" />
   <title>यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस | अमळनेर</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --primary: #0f4c81;
-      --primary-dark: #093256;
+      --primary: #b91c1c;
+      --primary-dark: #7f1d1d;
+      --primary-bright: #dc2626;
+      --primary-soft: #fef2f2;
+      --primary-tint: #fee2e2;
+      --primary-border: #fca5a5;
+      --accent: #f59e0b;
       --whatsapp: #16a34a;
-      --sms: #0284c7;
-      --bg: #f1f5f9;
+      --bg: #fff5f5;
       --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --danger: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #991b1b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Devanagari', sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
+    /* Red Header */
     header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      background: linear-gradient(135deg, var(--primary-bright), var(--primary-dark));
       color: #fff;
       padding: 16px;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      box-shadow: 0 3px 12px rgba(127, 29, 29, 0.25);
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: auto; gap: 8px; }
     .brand h1 { font-size: 1.12rem; font-weight: 700; line-height: 1.3; }
-    .brand p { font-size: 0.78rem; color: #dbeafe; }
+    .brand p { font-size: 0.78rem; color: #fecaca; }
     .admin-btn {
       background: rgba(255,255,255,0.18);
-      border: 1px solid rgba(255,255,255,0.4);
+      border: 1px solid rgba(255,255,255,0.45);
       color: #fff;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
     .admin-btn.back-mode {
-      background: #f59e0b;
-      border-color: #fbbf24;
-      color: #1e293b;
+      background: #fef08a;
+      border-color: #fde047;
+      color: #7f1d1d;
     }
 
     .container { max-width: 600px; margin: 16px auto; padding: 0 14px; }
@@ -59,10 +64,17 @@
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(185, 28, 28, 0.07);
+      border: 1px solid #fecdd3;
     }
-    .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; color: var(--primary-dark); }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--primary-dark);
+      border-left: 4px solid var(--primary);
+      padding-left: 8px;
+    }
 
     /* Vehicle Grid */
     .vehicle-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -78,26 +90,26 @@
     }
     .vehicle-card.active {
       border-color: var(--primary);
-      background: #eff6ff;
-      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.15);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.16);
     }
-    .vehicle-card.unavailable { opacity: 0.55; cursor: not-allowed; background: #f8fafc; }
+    .vehicle-card.unavailable { opacity: 0.55; cursor: not-allowed; background: #f9fafb; }
     .v-icon { font-size: 1.9rem; margin-bottom: 4px; }
-    .v-name { font-weight: 700; font-size: 0.92rem; }
+    .v-name { font-weight: 700; font-size: 0.92rem; color: #111827; }
     .v-cap { font-size: 0.74rem; color: var(--muted); }
-    .v-rate { font-size: 0.78rem; font-weight: 600; color: var(--primary); margin-top: 4px; }
+    .v-rate { font-size: 0.78rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
     .badge-busy {
       position: absolute; top: 6px; right: 6px;
-      background: var(--danger); color: #fff; font-size: 0.65rem; padding: 2px 6px; border-radius: 6px;
+      background: var(--primary-dark); color: #fff; font-size: 0.65rem; padding: 2px 6px; border-radius: 6px;
     }
 
     /* Form Controls */
     .form-group { margin-bottom: 11px; }
-    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; color: #374151; }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid var(--border);
+      border: 1px solid #d1d5db;
       border-radius: 9px;
       font-size: 0.94rem;
       outline: none;
@@ -106,8 +118,13 @@
     input[type="file"] {
       padding: 7px 10px;
       font-size: 0.84rem;
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.12);
+    }
 
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
@@ -117,7 +134,7 @@
       align-items: center;
       gap: 12px;
       background: #fff;
-      border: 1px solid var(--border);
+      border: 1px dashed var(--primary);
       border-radius: 10px;
       padding: 10px;
       margin-bottom: 11px;
@@ -127,7 +144,7 @@
       height: 64px;
       border-radius: 50%;
       border: 2px solid var(--primary);
-      background: #eff6ff;
+      background: var(--primary-soft);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -152,7 +169,7 @@
       height: 52px;
       border-radius: 50%;
       border: 2px solid var(--primary);
-      background: #e2e8f0;
+      background: var(--primary-tint);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -164,12 +181,13 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
       padding: 6px 8px;
       border-radius: 8px;
       margin-top: 6px;
       font-size: 0.8rem;
+      color: var(--primary-dark);
     }
     .assigned-drv-badge img {
       width: 34px;
@@ -179,15 +197,17 @@
       border: 1px solid var(--primary);
     }
 
+    /* Quick Chips */
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .chip {
-      background: #e2e8f0;
-      border: none;
-      padding: 4px 9px;
+      background: var(--primary-tint);
+      border: 1px solid #fecaca;
+      padding: 4px 10px;
       border-radius: 14px;
       font-size: 0.75rem;
+      font-weight: 600;
       cursor: pointer;
-      color: #1e293b;
+      color: var(--primary-dark);
     }
 
     /* GPS & Map Buttons */
@@ -200,9 +220,9 @@
       flex: 1;
       padding: 8px 10px;
       border-radius: 9px;
-      border: 1px solid #16a34a;
-      background: #f0fdf4;
-      color: #166534;
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
@@ -211,9 +231,9 @@
       flex: 1;
       padding: 8px 10px;
       border-radius: 9px;
-      border: 1px solid #93c5fd;
-      background: #eff6ff;
-      color: #1e40af;
+      border: 1px solid #fb7185;
+      background: #fff1f2;
+      color: #9f1239;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
@@ -225,11 +245,11 @@
     }
 
     .map-box {
-      border: 1px solid var(--border);
+      border: 1px solid var(--primary-border);
       border-radius: 10px;
       overflow: hidden;
       margin-bottom: 12px;
-      background: #f8fafc;
+      background: #fff;
     }
     .map-box iframe {
       width: 100%;
@@ -243,7 +263,9 @@
       align-items: center;
       padding: 6px 10px;
       font-size: 0.78rem;
-      background: #e2e8f0;
+      background: var(--primary-tint);
+      color: var(--primary-dark);
+      font-weight: 600;
     }
     .map-bar button {
       background: var(--primary);
@@ -257,8 +279,8 @@
 
     /* Fare Box */
     .fare-box {
-      background: #f0fdf4;
-      border: 1px dashed #16a34a;
+      background: var(--primary-soft);
+      border: 1.5px dashed var(--primary);
       border-radius: 10px;
       padding: 12px;
       display: flex;
@@ -266,12 +288,12 @@
       align-items: center;
       margin: 14px 0;
     }
-    .fare-box span { font-size: 0.88rem; color: #166534; font-weight: 600; }
-    .fare-amount { font-size: 1.3rem; font-weight: 700; color: #15803d; }
+    .fare-box span { font-size: 0.88rem; color: var(--primary-dark); font-weight: 700; }
+    .fare-amount { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
 
     /* Ride Confirmation OTP Box */
     .ride-otp-box {
-      background: #fef3c7;
+      background: #fffbeb;
       border: 2px dashed #d97706;
       border-radius: 12px;
       padding: 12px;
@@ -284,7 +306,7 @@
       color: #92400e;
     }
     .ride-otp-box .otp-code {
-      font-size: 1.65rem;
+      font-size: 1.7rem;
       font-weight: 700;
       letter-spacing: 5px;
       color: #b45309;
@@ -308,19 +330,22 @@
       display: inline-block;
       text-decoration: none;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-bright), var(--primary-dark));
+      color: #fff;
+    }
     .btn-whatsapp { background: var(--whatsapp); color: #fff; margin-top: 10px; }
-    .btn-sms { background: var(--sms); color: #fff; margin-top: 8px; }
-    .btn-call { background: #334155; color: #fff; margin-top: 8px; }
-    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); margin-top: 8px; }
-    .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; width: auto; border-radius: 7px; border: none; cursor: pointer; }
+    .btn-sms { background: var(--primary); color: #fff; margin-top: 8px; }
+    .btn-call { background: #374151; color: #fff; margin-top: 8px; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); margin-top: 8px; }
+    .btn-danger { background: #fff; color: var(--primary-dark); padding: 6px 10px; font-size: 0.8rem; width: auto; border-radius: 7px; border: 1px solid var(--primary-border); font-weight: 700; cursor: pointer; }
 
     /* Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(127, 29, 29, 0.55);
       z-index: 200;
       align-items: center;
       justify-content: center;
@@ -332,15 +357,16 @@
       max-width: 420px;
       border-radius: 14px;
       padding: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      border: 2px solid var(--primary-border);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
     }
     .otp-banner {
-      background: #eff6ff;
-      border: 1px solid #93c5fd;
-      color: #1e40af;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
       padding: 10px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       margin: 10px 0;
       text-align: center;
       font-weight: 700;
@@ -349,23 +375,23 @@
     /* Admin */
     .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
     .tab-btn {
-      flex: 1; padding: 9px 6px; border-radius: 8px; border: 1px solid var(--border);
-      background: #fff; font-weight: 600; font-size: 0.82rem; cursor: pointer;
+      flex: 1; padding: 9px 6px; border-radius: 8px; border: 1px solid var(--primary-border);
+      background: #fff; color: var(--primary-dark); font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .booking-item, .driver-item {
-      border: 1px solid var(--border);
+      border: 1px solid #fecaca;
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 10px;
-      background: #f8fafc;
+      background: #fffafa;
       font-size: 0.86rem;
       line-height: 1.5;
     }
     .booking-header { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
     .driver-form-box, .backup-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
       border-radius: 12px;
       padding: 12px;
       margin-top: 14px;
@@ -377,9 +403,9 @@
       gap: 4px 10px;
       margin-top: 6px;
       padding-top: 6px;
-      border-top: 1px dashed #cbd5e1;
+      border-top: 1px dashed var(--primary-border);
       font-size: 0.8rem;
-      color: #334155;
+      color: #374151;
     }
     .otp-verify-row {
       display: flex;
@@ -399,7 +425,8 @@
     .version-tag {
       text-align: center;
       font-size: 0.72rem;
-      color: var(--muted);
+      color: var(--primary-dark);
+      opacity: 0.75;
       margin-top: 10px;
     }
     .hidden { display: none !important; }
@@ -413,7 +440,7 @@
         <h1>यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस</h1>
         <p>📍 अमळनेर | प्रवासी व मालवाहतूक सेवा</p>
       </div>
-      <button class="admin-btn" id="headerActionBtn" onclick="handleHeaderBtn()">🔒 अ‍ॅडमिन</button>
+      <button type="button" class="admin-btn" id="headerActionBtn" onclick="handleHeaderBtn()">🔒 अ‍ॅडमिन</button>
     </div>
   </header>
 
@@ -488,7 +515,7 @@
           <div class="fare-amount" id="estimatedFare">₹61</div>
         </div>
 
-        <button class="btn btn-primary" onclick="initiateBooking()">पुढे जा (OTP पडताळणी) ➔</button>
+        <button type="button" class="btn btn-primary" onclick="initiateBooking()">पुढे जा (OTP पडताळणी) ➔</button>
       </div>
     </div>
 
@@ -496,26 +523,25 @@
     <div id="confirmationSection" class="card hidden">
       <div style="text-align:center; margin-bottom:12px;">
         <div style="font-size:2.4rem;">✅</div>
-        <h2 style="color:#15803d; font-size:1.2rem;">बुकिंग यशस्वीरित्या नोंदवले गेले!</h2>
+        <h2 style="color:var(--primary-dark); font-size:1.2rem;">बुकिंग यशस्वीरित्या नोंदवले गेले!</h2>
         <p style="font-size:0.85rem; color:var(--muted);">बुकिंग आयडी: <strong id="confBookingId"></strong></p>
       </div>
 
-      <!-- ड्रायव्हरला सांगण्याचा राईड कन्फर्मेशन OTP -->
       <div class="ride-otp-box">
         <div class="otp-label">🔐 ड्रायव्हर आल्यावर देण्याचा कन्फर्मेशन OTP</div>
         <div class="otp-code" id="confRideOtp">----</div>
         <div class="otp-note">गाडी तुमच्या पिकअप ठिकाणी आल्यावर प्रवास सुरू करण्यासाठी हा OTP ड्रायव्हरला सांगा.</div>
       </div>
 
-      <div id="confSummary" style="background:#f8fafc; padding:12px; border-radius:10px; font-size:0.9rem; line-height:1.6; border:1px solid #e2e8f0;"></div>
+      <div id="confSummary" style="background:var(--primary-soft); padding:12px; border-radius:10px; font-size:0.9rem; line-height:1.6; border:1px solid var(--primary-border);"></div>
 
       <a id="whatsappSendLink" href="#" class="btn btn-whatsapp">📲 WhatsApp वर बुकिंग पाठवा</a>
       <a id="smsSendLink" href="#" class="btn btn-sms">📩 WhatsApp नसल्यास SMS ने पाठवा</a>
       <a id="callOfficeLink" href="#" class="btn btn-call">📞 ऑफिसला थेट कॉल करा</a>
-      <button class="btn btn-outline" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन / नवीन बुकिंग</button>
+      <button type="button" class="btn btn-outline" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन / नवीन बुकिंग</button>
     </div>
 
-    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • आवृत्ती 2.6</div>
+    <div class="version-tag">यश ट्रान्सपोर्ट अ‍ॅप • लाल थीम (v3.0)</div>
   </main>
 
   <!-- अ‍ॅडमिन पॅनेल विभाग -->
@@ -523,13 +549,13 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <div class="section-title" style="margin:0;">⚙️ अ‍ॅडमिन नियंत्रण कक्ष</div>
-        <button class="btn-danger" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन</button>
+        <button type="button" class="btn-danger" onclick="goBackToHome()">⬅️ मुख्य स्क्रीन</button>
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" id="tabBookingsBtn" onclick="switchAdminTab('bookings')">📋 बुकिंग यादी</button>
-        <button class="tab-btn" id="tabDriversBtn" onclick="switchAdminTab('drivers')">🧑‍✈️ ड्रायव्हर यादी</button>
-        <button class="tab-btn" id="tabSettingsBtn" onclick="switchAdminTab('settings')">💰 दर व सेटिंग्ज</button>
+        <button type="button" class="tab-btn active" id="tabBookingsBtn" onclick="switchAdminTab('bookings')">📋 बुकिंग यादी</button>
+        <button type="button" class="tab-btn" id="tabDriversBtn" onclick="switchAdminTab('drivers')">🧑‍✈️ ड्रायव्हर यादी</button>
+        <button type="button" class="tab-btn" id="tabSettingsBtn" onclick="switchAdminTab('settings')">💰 दर व सेटिंग्ज</button>
       </div>
 
       <!-- टॅब १: बुकिंग यादी -->
@@ -546,9 +572,9 @@
           <div class="photo-upload-row">
             <div class="photo-preview-box" id="drvPhotoPreview">🧑‍✈️</div>
             <div style="flex:1;">
-              <label for="drvPhotoInput" style="margin-bottom:4px;">📷 ड्रायव्हरचा फोटो निवडा (ऐच्छिक)</label>
+              <label for="drvPhotoInput" style="margin-bottom:4px; color:var(--primary-dark);">📷 ड्रायव्हरचा फोटो निवडा (ऐच्छिक)</label>
               <input type="file" id="drvPhotoInput" accept="image/*" onchange="handleDriverPhoto(event)" />
-              <button type="button" id="removeDrvPhotoBtn" class="mini-btn hidden" style="background:#dc2626; margin-top:6px;" onclick="removeDriverPhoto()">✖ फोटो काढा</button>
+              <button type="button" id="removeDrvPhotoBtn" class="mini-btn hidden" style="background:var(--primary-dark); margin-top:6px;" onclick="removeDriverPhoto()">✖ फोटो काढा</button>
             </div>
           </div>
 
@@ -620,7 +646,7 @@
           <input type="text" id="cfgPin" maxlength="6" />
         </div>
         <div id="vehicleRateSettings"></div>
-        <button class="btn btn-primary" onclick="saveAdminSettings()">सेटिंग्ज सेव्ह करा</button>
+        <button type="button" class="btn btn-primary" onclick="saveAdminSettings()">सेटिंग्ज सेव्ह करा</button>
 
         <div class="backup-box">
           <div style="font-weight:700; color:var(--primary-dark); margin-bottom:4px;">💾 डेटा बॅकअप आणि रिस्टोअर</div>
@@ -644,8 +670,8 @@
       <div class="form-group">
         <input type="tel" id="otpInput" maxlength="4" placeholder="४ अंकी OTP टाका" style="text-align:center; font-size:1.2rem; letter-spacing:4px;" />
       </div>
-      <button class="btn btn-primary" onclick="verifyOtpAndBook()">OTP तपासा आणि बुक करा</button>
-      <button class="btn btn-outline" onclick="goBackToHome()">रद्द करा</button>
+      <button type="button" class="btn btn-primary" onclick="verifyOtpAndBook()">OTP तपासा आणि बुक करा</button>
+      <button type="button" class="btn btn-outline" onclick="goBackToHome()">रद्द करा</button>
     </div>
   </div>
 
@@ -657,8 +683,8 @@
       <div class="form-group">
         <input type="password" id="adminPinInput" maxlength="6" placeholder="PIN टाका" style="text-align:center; font-size:1.2rem;" />
       </div>
-      <button class="btn btn-primary" onclick="verifyAdminPin()">लॉगिन करा</button>
-      <button class="btn btn-outline" onclick="goBackToHome()">बंद करा</button>
+      <button type="button" class="btn btn-primary" onclick="verifyAdminPin()">लॉगिन करा</button>
+      <button type="button" class="btn btn-outline" onclick="goBackToHome()">बंद करा</button>
     </div>
   </div>
 
@@ -683,6 +709,73 @@
     let userGpsCoords = null;
     let editingDriverIdx = -1;
     let currentDriverPhoto = "";
+    let activeScreen = "home"; // home | pin | otp | done | admin | map
+
+    /* Direct Screen Controller (100% WebView Safe - No pushState/hash bugs) */
+    function setScreen(screenName) {
+      activeScreen = screenName;
+
+      document.getElementById("pinModal").style.display = screenName === "pin" ? "flex" : "none";
+      document.getElementById("otpModal").style.display = screenName === "otp" ? "flex" : "none";
+
+      if (screenName === "admin") {
+        document.getElementById("customerView").classList.add("hidden");
+        document.getElementById("adminView").classList.remove("hidden");
+      } else {
+        document.getElementById("adminView").classList.add("hidden");
+        document.getElementById("customerView").classList.remove("hidden");
+      }
+
+      if (screenName === "done") {
+        document.getElementById("bookingFormSection").classList.add("hidden");
+        document.getElementById("confirmationSection").classList.remove("hidden");
+      } else {
+        document.getElementById("confirmationSection").classList.add("hidden");
+        document.getElementById("bookingFormSection").classList.remove("hidden");
+      }
+
+      if (screenName === "map") {
+        document.getElementById("embedMapBox").classList.remove("hidden");
+        document.getElementById("toggleMapBtn").innerText = "✖ नकाशा बंद करा";
+        refreshEmbedMap();
+      } else {
+        document.getElementById("embedMapBox").classList.add("hidden");
+        document.getElementById("toggleMapBtn").innerText = "🗺️ नकाशा पहा";
+      }
+
+      const btn = document.getElementById("headerActionBtn");
+      if (screenName !== "home") {
+        btn.innerText = "⬅️ मागे जा";
+        btn.classList.add("back-mode");
+      } else {
+        btn.innerText = "🔒 अ‍ॅडमिन";
+        btn.classList.remove("back-mode");
+      }
+    }
+
+    function handleHeaderBtn() {
+      if (activeScreen !== "home") {
+        goBackToHome();
+      } else {
+        document.getElementById("adminPinInput").value = "";
+        setScreen("pin");
+      }
+    }
+
+    function goBackToHome() {
+      renderVehicles();
+      updateFare();
+      setScreen("home");
+    }
+
+    /* Reset temporary modals/screens when app is reopened from background */
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        if (activeScreen === "pin" || activeScreen === "otp" || activeScreen === "done" || activeScreen === "map") {
+          goBackToHome();
+        }
+      }
+    });
 
     /* Driver Photo Compression & Preview */
     function handleDriverPhoto(event) {
@@ -733,94 +826,6 @@
       }
     }
 
-    /* Screen & Back Navigation Controller */
-    function updateHeaderButton() {
-      const btn = document.getElementById("headerActionBtn");
-      const inAdmin = !document.getElementById("adminView").classList.contains("hidden");
-      const inConf = !document.getElementById("confirmationSection").classList.contains("hidden");
-      const inMap = !document.getElementById("embedMapBox").classList.contains("hidden");
-      const inPin = document.getElementById("pinModal").style.display === "flex";
-      const inOtp = document.getElementById("otpModal").style.display === "flex";
-
-      if (inAdmin || inConf || inMap || inPin || inOtp) {
-        btn.innerText = "⬅️ मुख्य स्क्रीन";
-        btn.classList.add("back-mode");
-      } else {
-        btn.innerText = "🔒 अ‍ॅडमिन";
-        btn.classList.remove("back-mode");
-      }
-    }
-
-    function navigateToScreen(screenName) {
-      if (screenName) {
-        history.pushState({ view: screenName }, "", "#" + screenName);
-      } else {
-        history.replaceState({ view: "" }, "", window.location.pathname + window.location.search);
-      }
-      applyScreenFromHash();
-    }
-
-    function applyScreenFromHash() {
-      const hash = window.location.hash.replace("#", "");
-      document.getElementById("pinModal").style.display = hash === "pin" ? "flex" : "none";
-      document.getElementById("otpModal").style.display = hash === "otp" ? "flex" : "none";
-
-      if (hash === "admin") {
-        document.getElementById("customerView").classList.add("hidden");
-        document.getElementById("adminView").classList.remove("hidden");
-      } else {
-        document.getElementById("adminView").classList.add("hidden");
-        document.getElementById("customerView").classList.remove("hidden");
-      }
-
-      if (hash === "done") {
-        document.getElementById("bookingFormSection").classList.add("hidden");
-        document.getElementById("confirmationSection").classList.remove("hidden");
-      } else {
-        document.getElementById("confirmationSection").classList.add("hidden");
-        document.getElementById("bookingFormSection").classList.remove("hidden");
-      }
-
-      if (hash === "map") {
-        document.getElementById("embedMapBox").classList.remove("hidden");
-        document.getElementById("toggleMapBtn").innerText = "✖ नकाशा बंद करा";
-        refreshEmbedMap();
-      } else {
-        document.getElementById("embedMapBox").classList.add("hidden");
-        document.getElementById("toggleMapBtn").innerText = "🗺️ नकाशा पहा";
-      }
-
-      renderVehicles();
-      updateFare();
-      updateHeaderButton();
-    }
-
-    window.addEventListener("hashchange", applyScreenFromHash);
-    window.addEventListener("popstate", applyScreenFromHash);
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        const hash = window.location.hash.replace("#", "");
-        if (hash === "done" || hash === "otp" || hash === "pin" || hash === "map") {
-          navigateToScreen("");
-        }
-      }
-    });
-
-    function handleHeaderBtn() {
-      const hash = window.location.hash.replace("#", "");
-      if (hash) {
-        goBackToHome();
-      } else {
-        document.getElementById("adminPinInput").value = "";
-        navigateToScreen("pin");
-      }
-    }
-
-    function goBackToHome() {
-      navigateToScreen("");
-    }
-
     /* GPS Location Permission & Fetch */
     function requestUserGPS(fillPickup) {
       const statusEl = document.getElementById("gpsStatusText");
@@ -867,9 +872,8 @@
     }
 
     function toggleEmbedMap() {
-      const isHidden = document.getElementById("embedMapBox").classList.contains("hidden");
-      if (isHidden) {
-        navigateToScreen("map");
+      if (activeScreen !== "map") {
+        setScreen("map");
       } else {
         goBackToHome();
       }
@@ -984,7 +988,7 @@
       document.getElementById("otpPhoneDisplay").innerText = phone;
       document.getElementById("generatedOtpHint").innerText = `तुमचा पडताळणी OTP: ${currentOtp}`;
       document.getElementById("otpInput").value = "";
-      navigateToScreen("otp");
+      setScreen("otp");
     }
 
     function verifyOtpAndBook() {
@@ -1033,7 +1037,7 @@
       document.getElementById("tripNotes").value = "";
       userGpsCoords = null;
 
-      navigateToScreen("done");
+      setScreen("done");
     }
 
     function verifyAdminPin() {
@@ -1045,7 +1049,7 @@
       renderAdminBookings();
       renderDrivers();
       loadAdminSettings();
-      navigateToScreen("admin");
+      setScreen("admin");
     }
 
     function switchAdminTab(tab) {
@@ -1097,7 +1101,7 @@
       try {
         localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
       } catch (e) {
-        alert("फोन मेमरी पूर्ण झाली आहे. कृपया जुना डेटा बॅकअप घेऊन रिकामा करा.");
+        alert("फोन मेमरी पूर्ण झाली आहे. कृपया सेटिंग्जमधून जुना डेटा बॅकअप घेऊन रिकामा करा.");
         return;
       }
       resetDriverForm();
@@ -1106,4 +1110,309 @@
     }
 
     function editDriver(idx) {
-      const
+      const d = drivers[idx];
+      editingDriverIdx = idx;
+      document.getElementById("driverFormTitle").innerText = "✏️ ड्रायव्हर माहिती बदला";
+      document.getElementById("drvName").value = d.name;
+      document.getElementById("drvPhone").value = d.phone;
+      document.getElementById("drvVehicleType").value = d.vehicleType;
+      document.getElementById("drvVehicleNo").value = d.vehicleNo;
+      document.getElementById("drvAddress").value = d.address;
+      document.getElementById("drvAadhaar").value = d.aadhaar === "नोंद नाही" ? "" : d.aadhaar;
+      document.getElementById("drvLicense").value = d.license === "नोंद नाही" ? "" : d.license;
+      document.getElementById("drvRcNo").value = d.rcNo === "नोंद नाही" ? "" : d.rcNo;
+      currentDriverPhoto = d.photo || "";
+      updateDriverPhotoPreview();
+      document.getElementById("cancelEditDriverBtn").classList.remove("hidden");
+    }
+
+    function resetDriverForm() {
+      editingDriverIdx = -1;
+      document.getElementById("driverFormTitle").innerText = "➕ नवीन ड्रायव्हर जोडा";
+      document.getElementById("drvName").value = "";
+      document.getElementById("drvPhone").value = "";
+      document.getElementById("drvVehicleNo").value = "";
+      document.getElementById("drvAddress").value = "";
+      document.getElementById("drvAadhaar").value = "";
+      document.getElementById("drvLicense").value = "";
+      document.getElementById("drvRcNo").value = "";
+      removeDriverPhoto();
+      document.getElementById("cancelEditDriverBtn").classList.add("hidden");
+    }
+
+    function deleteDriver(idx) {
+      if (confirm("या ड्रायव्हरची माहिती यादीतून काढायची का?")) {
+        drivers.splice(idx, 1);
+        localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
+        renderDrivers();
+      }
+    }
+
+    function renderDrivers() {
+      const list = document.getElementById("driversList");
+      if (drivers.length === 0) {
+        list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:16px;">अद्याप कोणताही ड्रायव्हर जोडलेला नाही.</p>`;
+        return;
+      }
+      list.innerHTML = drivers.map((d, idx) => {
+        const askLocMsg = `नमस्कार ${d.name}, यश ट्रान्सपोर्ट ऑफिसमधून संदेश: तुम्ही सध्या कोणत्या एरियात आहात? कृपया येथे तुमचे WhatsApp Live Location पाठवा.`;
+        const avatarHtml = d.photo
+          ? `<img src="${d.photo}" alt="${d.name}" class="drv-avatar" />`
+          : `<span>🧑‍✈️</span>`;
+        return `
+          <div class="driver-item">
+            <div class="drv-card-top">
+              <div class="drv-avatar-wrap">${avatarHtml}</div>
+              <div style="flex:1;">
+                <div class="booking-header" style="margin-bottom:2px;">
+                  <span>${d.name} (${d.phone})</span>
+                  <span style="color:var(--primary);">${d.vehicleNo}</span>
+                </div>
+                <div>🚗 <strong>${d.vehicleType}</strong> | 🏠 ${d.address}</div>
+              </div>
+            </div>
+            <div class="doc-grid">
+              <div><strong>आधार:</strong> ${d.aadhaar}</div>
+              <div><strong>लायसन्स:</strong> ${d.license}</div>
+              <div><strong>आर.सी. (RC):</strong> ${d.rcNo}</div>
+              <div><strong>आयडी:</strong> ${d.id}</div>
+            </div>
+            <div class="admin-actions">
+              <a href="tel:+91${d.phone}" class="mini-btn" style="background:#374151;">📞 कॉल</a>
+              <a href="https://api.whatsapp.com/send?phone=91${d.phone}&text=${encodeURIComponent(askLocMsg)}" class="mini-btn" style="background:#b91c1c;">📍 लोकेशन विचारा</a>
+              <button type="button" class="mini-btn" style="background:#d97706;" onclick="editDriver(${idx})">✏️ एडिट</button>
+              <button type="button" class="mini-btn" style="background:#7f1d1d;" onclick="deleteDriver(${idx})">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* Bookings List & Ride OTP Verification */
+    function assignDriverToBooking(idx, driverId) {
+      bookings[idx].driverId = driverId;
+      localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
+      renderAdminBookings();
+    }
+
+    function verifyRideOtp(idx) {
+      const input = document.getElementById(`rideOtpInput_${idx}`);
+      if (!input) return;
+      const entered = input.value.trim();
+      const actual = bookings[idx].rideOtp;
+      if (!actual) {
+        alert("या जुन्या बुकिंगसाठी राईड OTP उपलब्ध नाही.");
+        return;
+      }
+      if (entered === actual) {
+        bookings[idx].status = "प्रवास सुरू (On Trip)";
+        bookings[idx].otpVerified = true;
+        localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
+        alert("✅ कन्फर्मेशन OTP बरोबर आहे! प्रवास सुरू (On Trip) नोंदवला गेला.");
+        renderAdminBookings();
+      } else {
+        alert("❌ चुकीचा OTP! कृपया ग्राहकाकडून अचूक ४ अंकी OTP तपासा.");
+      }
+    }
+
+    function renderAdminBookings() {
+      const list = document.getElementById("bookingsList");
+      if (bookings.length === 0) {
+        list.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px;">अद्याप कोणतेही बुकिंग नोंदवलेले नाही.</p>`;
+        return;
+      }
+      list.innerHTML = bookings.map((b, idx) => {
+        const assignedDriver = drivers.find(d => d.id === b.driverId);
+        const driverOptions = `<option value="">-- ड्रायव्हर निवडा --</option>` +
+          drivers.map(d => `<option value="${d.id}" ${b.driverId === d.id ? "selected" : ""}>${d.name} (${d.vehicleNo})</option>`).join("");
+
+        const rideOtpDisplay = b.rideOtp || "----";
+        const driverDetailLine = assignedDriver
+          ? `\nड्रायव्हर: ${assignedDriver.name} (${assignedDriver.phone})\nगाडी नंबर: ${assignedDriver.vehicleNo}`
+          : "";
+
+        const assignedDriverBadge = assignedDriver
+          ? `<div class="assigned-drv-badge">
+               ${assignedDriver.photo ? `<img src="${assignedDriver.photo}" alt="${assignedDriver.name}" />` : `<span style="font-size:1.3rem;">🧑‍✈️</span>`}
+               <div><strong>नेमलेला ड्रायव्हर:</strong> ${assignedDriver.name} • ${assignedDriver.vehicleNo} (${assignedDriver.phone})</div>
+             </div>`
+          : "";
+
+        const custWaMsg = `नमस्कार ${b.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस (अमळनेर) तर्फे तुमचे बुकिंग (${b.id} - ${b.vehicleName}) कन्फर्म झाले आहे.${driverDetailLine}\n🔐 कन्फर्मेशन OTP: ${rideOtpDisplay} (गाडी आल्यावर प्रवास सुरू करण्यासाठी हा OTP ड्रायव्हरला सांगा).\nगाडी लवकरच ${b.pickup} येथे पोहोचेल.`;
+
+        const custSmsMsg = `यश ट्रान्सपोर्ट अमळनेर: बुकिंग ${b.id} कन्फर्म. ${assignedDriver ? `ड्रायव्हर: ${assignedDriver.name} (${assignedDriver.phone}), गाडी: ${assignedDriver.vehicleNo}. ` : ""}कन्फर्मेशन OTP: ${rideOtpDisplay}`;
+
+        const drvDutyMsg = `*नवीन ड्युटी - यश ट्रान्सपोर्ट*\nबुकिंग: ${b.id}\nग्राहक: ${b.customerName} (${b.customerPhone})\nपिकअप: ${b.pickup}\nड्रॉप: ${b.drop}\nभाडे: ₹${b.fare}\nमॅप: ${b.mapLink || ""}\n⚠️ प्रवास सुरू करण्यापूर्वी ग्राहकाकडून ४ अंकी कन्फर्मेशन OTP विचारून खात्री करा.`;
+
+        const drvAskLocMsg = assignedDriver
+          ? `नमस्कार ${assignedDriver.name}, बुकिंग ${b.id} साठी तुम्ही सध्या कोणत्या एरियात आहात? कृपया WhatsApp Live Location पाठवा.`
+          : "";
+
+        const drvWaBtns = assignedDriver
+          ? `<a href="https://api.whatsapp.com/send?phone=91${assignedDriver.phone}&text=${encodeURIComponent(drvDutyMsg)}" class="mini-btn" style="background:#b91c1c;">📲 ड्रायव्हरला ड्युटी</a>` +
+            `<a href="https://api.whatsapp.com/send?phone=91${assignedDriver.phone}&text=${encodeURIComponent(drvAskLocMsg)}" class="mini-btn" style="background:#991b1b;">📍 लोकेशन</a>`
+          : "";
+
+        const otpVerifyBlock = b.otpVerified
+          ? `<div style="margin-top:6px; font-size:0.78rem; color:#15803d; font-weight:700;">✅ कन्फर्मेशन OTP (${rideOtpDisplay}) पडताळणी पूर्ण</div>`
+          : `<div class="otp-verify-row">
+               <span style="font-size:0.76rem; font-weight:700; color:#92400e;">🔐 OTP: ${rideOtpDisplay}</span>
+               <input type="tel" id="rideOtpInput_${idx}" maxlength="4" placeholder="ग्राहकाचा OTP" style="padding:4px 6px; font-size:0.8rem; width:105px;" />
+               <button type="button" class="mini-btn" style="background:#d97706;" onclick="verifyRideOtp(${idx})">तपासा</button>
+             </div>`;
+
+        return `
+          <div class="booking-item">
+            <div class="booking-header">
+              <span>${b.id} • ${b.vehicleName}</span>
+              <span style="color:var(--primary);">₹${b.fare}</span>
+            </div>
+            <div><strong>${b.customerName}</strong> (${b.customerPhone})</div>
+            <div>📍 ${b.pickup} ➔ ${b.drop} (${b.distance} किमी)</div>
+            <div style="font-size:0.78rem; color:var(--muted);">वेळ: ${b.date} | सूचना: ${b.notes}</div>
+            ${otpVerifyBlock}
+            ${assignedDriverBadge}
+            <div style="margin-top:6px;">
+              <select onchange="assignDriverToBooking(${idx}, this.value)" style="padding:5px 8px; font-size:0.82rem;">
+                ${driverOptions}
+              </select>
+            </div>
+            <div class="admin-actions">
+              <select onchange="updateBookingStatus(${idx}, this.value)" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+                <option ${b.status === "नवीन (Pending)" ? "selected" : ""}>नवीन (Pending)</option>
+                <option ${b.status === "कन्फर्म (Confirmed)" ? "selected" : ""}>कन्फर्म (Confirmed)</option>
+                <option ${b.status === "प्रवास सुरू (On Trip)" ? "selected" : ""}>प्रवास सुरू (On Trip)</option>
+                <option ${b.status === "पूर्ण (Completed)" ? "selected" : ""}>पूर्ण (Completed)</option>
+                <option ${b.status === "रद्द (Cancelled)" ? "selected" : ""}>रद्द (Cancelled)</option>
+              </select>
+              <a href="tel:+91${b.customerPhone}" class="mini-btn" style="background:#374151;">📞 कॉल</a>
+              <a href="https://api.whatsapp.com/send?phone=91${b.customerPhone}&text=${encodeURIComponent(custWaMsg)}" class="mini-btn" style="background:#16a34a;">💬 WA</a>
+              <a href="sms:+91${b.customerPhone}?body=${encodeURIComponent(custSmsMsg)}" class="mini-btn" style="background:#dc2626;">📩 SMS</a>
+              ${drvWaBtns}
+              <button type="button" class="mini-btn" style="background:#7f1d1d;" onclick="deleteBooking(${idx})">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateBookingStatus(idx, status) {
+      bookings[idx].status = status;
+      localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
+    }
+
+    function deleteBooking(idx) {
+      if (confirm("हे बुकिंग यादीतून काढायचे का?")) {
+        bookings.splice(idx, 1);
+        localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
+        renderAdminBookings();
+      }
+    }
+
+    function loadAdminSettings() {
+      document.getElementById("cfgWhatsapp").value = config.whatsappNumber;
+      document.getElementById("cfgPin").value = config.adminPin;
+      const container = document.getElementById("vehicleRateSettings");
+      container.innerHTML = Object.keys(config.vehicles).map(key => {
+        const v = config.vehicles[key];
+        return `
+          <div style="border:1px solid var(--primary-border); background:#fff; padding:10px; border-radius:9px; margin-bottom:10px;">
+            <strong style="color:var(--primary-dark);">${v.icon} ${v.name}</strong>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px;">
+              <div>
+                <label style="font-size:0.75rem;">सुरुवात (₹)</label>
+                <input type="number" id="base_${key}" value="${v.base}" />
+              </div>
+              <div>
+                <label style="font-size:0.75rem;">प्रति किमी (₹)</label>
+                <input type="number" id="km_${key}" value="${v.perKm}" />
+              </div>
+              <div>
+                <label style="font-size:0.75rem;">स्थिती</label>
+                <select id="avail_${key}">
+                  <option value="true" ${v.available ? "selected" : ""}>उपलब्ध</option>
+                  <option value="false" ${!v.available ? "selected" : ""}>व्यस्त</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveAdminSettings() {
+      const wa = document.getElementById("cfgWhatsapp").value.trim();
+      const pin = document.getElementById("cfgPin").value.trim();
+      if (!wa || !pin) { alert("WhatsApp नंबर आणि PIN रिकामा ठेवू नका."); return; }
+      config.whatsappNumber = wa;
+      config.adminPin = pin;
+
+      Object.keys(config.vehicles).forEach(key => {
+        config.vehicles[key].base = parseFloat(document.getElementById(`base_${key}`).value) || 0;
+        config.vehicles[key].perKm = parseFloat(document.getElementById(`km_${key}`).value) || 0;
+        config.vehicles[key].available = document.getElementById(`avail_${key}`).value === "true";
+      });
+
+      localStorage.setItem("ymt_config", JSON.stringify(config));
+      alert("नवीन दर आणि सेटिंग्ज यशस्वीरित्या सेव्ह झाले!");
+    }
+
+    /* Backup & Restore */
+    function exportBackupData() {
+      const payload = JSON.stringify({ config, drivers, bookings });
+      const box = document.getElementById("backupDataBox");
+      box.value = payload;
+      box.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).catch(() => {});
+      }
+      alert("बॅकअप कोड तयार व कॉपी झाला आहे! हा कोड तुमच्या WhatsApp वर पेस्ट करून सुरक्षित ठेवा.");
+    }
+
+    function importBackupData() {
+      const raw = document.getElementById("backupDataBox").value.trim();
+      if (!raw) {
+        alert("आधी वरील रकान्यात तुमचा जुना बॅकअप कोड पेस्ट करा.");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.config) {
+          config = parsed.config;
+          localStorage.setItem("ymt_config", JSON.stringify(config));
+        }
+        if (Array.isArray(parsed.drivers)) {
+          drivers = parsed.drivers;
+          localStorage.setItem("ymt_drivers", JSON.stringify(drivers));
+        }
+        if (Array.isArray(parsed.bookings)) {
+          bookings = parsed.bookings;
+          localStorage.setItem("ymt_bookings", JSON.stringify(bookings));
+        }
+        loadAdminSettings();
+        renderDrivers();
+        renderAdminBookings();
+        alert("सर्व डेटा यशस्वीरित्या रिस्टोअर झाला!");
+      } catch (e) {
+        alert("चुकीचा बॅकअप कोड! कृपया संपूर्ण कोड अचूक पेस्ट करा.");
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    renderVehicles();
+    updateFare();
+    setScreen("home");
+    window.addEventListener("load", () => {
+      requestUserGPS(false);
+    });
+  </script>
+</body>
+</html>
