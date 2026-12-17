@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#b91c1c" />
+  <title>यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस | अमळनेर</title>
+  <link rel="manifest" href="manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --p:#b91c1c; --pd:#7f1d1d; --pb:#dc2626; --ps:#fef2f2; --pt:#fee2e2; --pbr:#fca5a5; --wa:#16a34a; --bg:#fff5f5; --txt:#1f2937; --mut:#6b7280; --br:#e5e7eb; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Noto Sans Devanagari',sans-serif; }
+    body { background:var(--bg); color:var(--txt); padding-bottom:44px; }
+    header { background:linear-gradient(135deg,var(--pb),var(--pd)); color:#fff; padding:15px 14px; position:sticky; top:0; z-index:100; box-shadow:0 2px 10px rgba(127,29,29,.25); }
+    .htop { display:flex; justify-content:space-between; align-items:center; max-width:600px; margin:auto; gap:8px; }
+    .htop h1 { font-size:1.05rem; font-weight:700; line-height:1.3; }
+    .htop p { font-size:.74rem; color:#fecaca; }
+    .abtn { background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.45); color:#fff; padding:7px 12px; border-radius:8px; font-size:.82rem; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .abtn.back { background:#fef08a; border-color:#fde047; color:var(--pd); }
+    .wrap { max-width:600px; margin:14px auto; padding:0 14px; }
+    .card { background:#fff; border-radius:14px; padding:15px; margin-bottom:14px; box-shadow:0 2px 8px rgba(185,28,28,.07); border:1px solid #fecdd3; }
+    .stitle { font-size:1rem; font-weight:700; margin-bottom:11px; color:var(--pd); }
+    .vgrid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .vcard { border:2px solid var(--br); border-radius:12px; padding:11px 8px; text-align:center; cursor:pointer; transition:.2s; position:relative; background:#fff; }
+    .vcard.active { border-color:var(--p); background:var(--ps); box-shadow:0 0 0 2px rgba(185,28,28,.15); }
+    .vcard.off { opacity:.55; cursor:not-allowed; background:#f9fafb; }
+    .busy { position:absolute; top:6px; right:6px; background:var(--pd); color:#fff; font-size:.65rem; padding:2px 6px; border-radius:6px; }
+    .vhalt { font-size:.68rem; color:#92400e; background:#fef3c7; border-radius:6px; padding:2px 6px; display:inline-block; margin-top:4px; font-weight:600; }
+    .vadv { font-size:.68rem; color:#1e40af; background:#dbeafe; border-radius:6px; padding:2px 6px; display:inline-block; margin-top:3px; font-weight:600; }
+    .fg { margin-bottom:11px; }
+    label { display:block; font-size:.83rem; font-weight:600; margin-bottom:4px; color:#374151; }
+    input,select,textarea { width:100%; padding:10px 11px; border:1px solid #d1d5db; border-radius:9px; font-size:.93rem; outline:none; background:#fff; }
+    input[type="file"] { padding:7px 9px; font-size:.82rem; background:var(--ps); border-color:var(--pbr); }
+    input:focus,select:focus,textarea:focus { border-color:var(--p); }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .chip { background:var(--pt); border:1px solid #fecaca; padding:4px 9px; border-radius:14px; font-size:.74rem; cursor:pointer; color:var(--pd); font-weight:600; }
+    .gbtn { flex:1; padding:8px; border-radius:9px; border:1px solid var(--p); background:var(--ps); color:var(--pd); font-size:.79rem; font-weight:700; cursor:pointer; }
+    .note { font-size:.75rem; color:var(--pd); margin-top:5px; font-weight:600; }
+    .mbox { border:1px solid var(--pbr); border-radius:10px; overflow:hidden; margin-bottom:12px; }
+    .mbox iframe { width:100%; height:200px; border:0; display:block; }
+    .mbar { display:flex; justify-content:space-between; align-items:center; padding:6px 10px; font-size:.78rem; background:var(--pt); }
+    .mbar button { background:var(--p); color:#fff; border:none; padding:4px 9px; border-radius:6px; font-size:.75rem; cursor:pointer; }
+    .halt-box { background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 11px; margin-bottom:11px; }
+    .halt-box label { color:#92400e; }
+    .adv-box { background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:10px 11px; margin-bottom:11px; }
+    .adv-box label { color:#1e3a8a; }
+    .fare { background:var(--ps); border:1.5px dashed var(--p); border-radius:10px; padding:12px; margin:12px 0 8px; }
+    .fare-top { display:flex; justify-content:space-between; align-items:center; }
+    .fare-top b { font-size:1.35rem; color:var(--p); }
+    .fbreak { font-size:.8rem; color:#1e3a8a; font-weight:700; margin-top:6px; padding-top:6px; border-top:1px dashed var(--pbr); }
+    .terms { font-size:.74rem; color:#4b5563; background:#f9fafb; border:1px solid var(--br); border-radius:8px; padding:8px 10px; margin-bottom:12px; line-height:1.45; }
+    .rotp { background:#fffbeb; border:2px dashed #d97706; border-radius:12px; padding:12px; text-align:center; margin-bottom:12px; }
+    .rotp .code { font-size:1.65rem; font-weight:700; letter-spacing:5px; color:#b45309; margin:4px 0; }
+    .btn { width:100%; padding:12px; border:none; border-radius:10px; font-size:.95rem; font-weight:700; cursor:pointer; text-align:center; display:inline-block; text-decoration:none; }
+    .bp { background:linear-gradient(135deg,var(--pb),var(--pd)); color:#fff; }
+    .bwa { background:var(--wa); color:#fff; margin-top:10px; }
+    .bsms { background:var(--p); color:#fff; margin-top:8px; }
+    .bcall { background:#374151; color:#fff; margin-top:8px; }
+    .bout { background:#fff; color:var(--p); border:1.5px solid var(--p); margin-top:8px; }
+    .bdng { background:#fff; color:var(--pd); padding:6px 10px; font-size:.8rem; width:auto; border-radius:7px; border:1px solid var(--pbr); font-weight:700; cursor:pointer; }
+    .modal-bg { display:none; position:fixed; inset:0; background:rgba(127,29,29,.55); z-index:9999; align-items:center; justify-content:center; padding:16px; }
+    .modal { background:#fff; width:100%; max-width:410px; border-radius:14px; padding:18px; border:2px solid var(--pbr); }
+    .oban { background:var(--ps); border:1px solid var(--pbr); color:var(--pd); padding:9px; border-radius:8px; margin:10px 0; text-align:center; font-weight:700; }
+    .tabs { display:flex; gap:6px; margin-bottom:11px; }
+    .tbtn { flex:1; padding:8px 5px; border-radius:8px; border:1px solid var(--pbr); background:#fff; color:var(--pd); font-weight:700; font-size:.8rem; cursor:pointer; }
+    .tbtn.active { background:var(--p); color:#fff; }
+    .item { border:1px solid #fecaca; border-radius:10px; padding:11px; margin-bottom:10px; background:#fffafa; font-size:.84rem; line-height:1.5; }
+    .ihdr { display:flex; justify-content:space-between; font-weight:700; margin-bottom:4px; }
+    .av { width:52px; height:52px; border-radius:50%; border:2px solid var(--p); background:var(--ps); display:flex; align-items:center; justify-content:center; font-size:1.5rem; overflow:hidden; flex-shrink:0; }
+    .av img { width:100%; height:100%; object-fit:cover; }
+    .dgrid { display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; margin-top:6px; padding-top:6px; border-top:1px dashed var(--pbr); font-size:.78rem; }
+    .acts { display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+    .mbtn { padding:5px 8px; border-radius:6px; font-size:.76rem; text-decoration:none; color:#fff; border:none; cursor:pointer; font-weight:600; display:inline-block; }
+    .soft { background:var(--ps); border:1px solid var(--pbr); border-radius:12px; padding:11px; margin-bottom:12px; }
+    .fb-badge { font-size:.75rem; font-weight:700; padding:6px 10px; border-radius:8px; margin-bottom:10px; background:#f3f4f6; color:#374151; border:1px solid #d1d5db; }
+    .fb-badge.ok { background:#dcfce7; color:#166534; border-color:#86efac; }
+    .fb-badge.err { background:#fee2e2; color:#991b1b; border-color:#fca5a5; }
+    .live-alert { background:#fef08a; border:2px solid #eab308; color:#713f12; padding:10px 12px; border-radius:10px; font-size:.84rem; font-weight:700; margin-bottom:11px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#1f2937; color:#fff; padding:10px 16px; border-radius:10px; font-size:.84rem; font-weight:600; z-index:10000; max-width:92%; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.3); display:none; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="htop">
+      <div><h1>यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस</h1><p>📍 अमळनेर | संपूर्ण महाराष्ट्र प्रवासी व मालवाहतूक सेवा</p></div>
+      <button type="button" class="abtn" id="headerBtn" onclick="onHdrClick()">🔒 अ‍ॅडमिन</button>
+    </div>
+  </header>
+
+  <datalist id="mhPlacesList"></datalist>
+
+  <main class="wrap" id="customerView">
+    <div id="bookingFormSection">
+      <div class="card">
+        <div class="stitle">१. वाहन निवडा</div>
+        <div class="vgrid" id="vehicleGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="stitle">२. प्रवास व संपर्क तपशील</div>
+        <div class="row2">
+          <div class="fg"><label>ग्राहकाचे पूर्ण नाव *</label><input type="text" id="custName" placeholder="राजेश पाटील" /></div>
+          <div class="fg"><label>मोबाईल नंबर (१० अंकी) *</label><input type="tel" id="custPhone" maxlength="10" placeholder="98230XXXXX" /></div>
+        </div>
+        <div class="row2">
+          <div class="fg"><label>📅 प्रवासाची तारीख *</label><input type="date" id="tripDate" /></div>
+          <div class="fg"><label>⏰ प्रवासाची वेळ *</label><input type="time" id="tripTime" /></div>
+        </div>
+        <div class="fg">
+          <label>🔁 प्रवासाचा प्रकार</label>
+          <select id="tripType" onchange="updateFare()">
+            <option value="oneway">एकेरी प्रवास (One-Way)</option>
+            <option value="round">येऊन-जाऊन (Round Trip - परतीसह)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>पिकअप ठिकाण (कोठून) *</label>
+          <input type="text" id="pickupLoc" list="mhPlacesList" placeholder="गाव/शहर टाका किंवा GPS वापरा" oninput="pCoords=null" onchange="calcDist()" />
+          <div class="chips">
+            <button type="button" class="chip" onclick="setLoc('pickupLoc','स्टेशन रोड, अमळनेर')">स्टेशन रोड</button>
+            <button type="button" class="chip" onclick="setLoc('pickupLoc','प्रताप कॉलेज रोड, अमळनेर')">प्रताप कॉलेज रोड</button>
+            <button type="button" class="chip" onclick="setLoc('pickupLoc','साने नगर, अमळनेर')">साने नगर</button>
+            <button type="button" class="chip" onclick="setLoc('pickupLoc','बस स्टँड, अमळनेर')">बस स्टँड</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button type="button" class="gbtn" onclick="getGPS()">📍 माझे लोकेशन (GPS)</button>
+            <button type="button" class="gbtn" id="mapBtn" onclick="setView(curView==='map'?'home':'map')">🗺️ नकाशा पहा</button>
+          </div>
+          <div class="note" id="gpsStatus"></div>
+        </div>
+        <div id="embedMapBox" class="mbox hidden">
+          <div class="mbar"><span>📍 महाराष्ट्र मार्ग नकाशा</span><button type="button" onclick="refreshMap()">🔄 अपडेट</button></div>
+          <iframe id="gmapFrame" loading="lazy" src=""></iframe>
+        </div>
+        <div class="fg">
+          <label>सोडण्याचे ठिकाण (कोठे) *</label>
+          <input type="text" id="dropLoc" list="mhPlacesList" placeholder="उदा. जळगाव, धुळे, नाशिक, पुणे, मुंबई" oninput="dCoords=null" onchange="calcDist()" />
+          <div class="chips">
+            <button type="button" class="chip" onclick="setLoc('dropLoc','मंगळ ग्रह मंदिर, अमळनेर')">मंगळ ग्रह मंदिर</button>
+            <button type="button" class="chip" onclick="setLoc('dropLoc','जळगाव (Jalgaon)')">जळगाव</button>
+            <button type="button" class="chip" onclick="setLoc('dropLoc','धुळे (Dhule)')">धुळे</button>
+            <button type="button" class="chip" onclick="setLoc('dropLoc','नाशिक (Nashik)')">नाशिक</button>
+            <button type="button" class="chip" onclick="setLoc('dropLoc','पुणे (Pune)')">पुणे</button>
+            <button type="button" class="chip" onclick="setLoc('dropLoc','मुंबई (Mumbai)')">मुंबई</button>
+          </div>
+        </div>
+        <div class="fg">
+          <label>एकेरी अंतर (किमी मध्ये)</label>
+          <div style="display:flex;gap:8px;">
+            <input type="number" id="distanceKm" value="3" min="1" max="1500" step="0.5" oninput="updateFare()" />
+            <button type="button" class="gbtn" style="flex:0 0 auto;padding:0 12px;" onclick="calcDist()">🔄 अंतर मोजा</button>
+          </div>
+          <div class="note" id="routeStatus">💡 महाराष्ट्रातील कोणतेही ठिकाण निवडताच अंतर व भाडे आपोआप येईल.</div>
+        </div>
+        <div class="halt-box">
+          <label>🌙 नाईट हॉल्ट चार्जेस एक्स्ट्रा (Night Halt Extra)</label>
+          <select id="nightHaltSel" onchange="updateFare()"></select>
+        </div>
+        <div class="adv-box hidden" id="advBox">
+          <label>💳 टॅक्सी अ‍ॅडव्हान्स बुकिंग रक्कम (Advance ₹)</label>
+          <input type="number" id="advAmt" value="500" min="0" step="50" oninput="updateFare()" />
+          <div style="font-size:.73rem;color:#1e40af;margin-top:4px;">अ‍ॅडव्हान्स वजा करून उर्वरित रक्कम प्रवासात ड्रायव्हरकडे देय राहील.</div>
+        </div>
+        <div class="fg"><label>सामान किंवा विशेष सूचना (ऐच्छिक)</label><input type="text" id="tripNotes" placeholder="उदा. २ बॅगा / घरगुती सामान" /></div>
+        <div class="fare">
+          <div class="fare-top"><span id="fareLabel" style="font-size:.86rem;color:var(--pd);font-weight:700;">अंदाजे भाडे:</span><b id="estimatedFare">₹61</b></div>
+          <div class="fbreak hidden" id="fareBreakup"></div>
+        </div>
+        <div class="terms">⚠️ <strong>महत्त्वाची सूचना:</strong> टोल टॅक्स, पार्किंग व गाडी थांबवल्यास प्रतीक्षा शुल्क (Waiting Charge) वेगळे लागू राहतील. अंतर व भाडे अंदाजे आहे.</div>
+        <button type="button" class="btn bp" onclick="initBook()">पुढे जा (OTP पडताळणी) ➔</button>
+      </div>
+    </div>
+
+    <div id="confirmationSection" class="card hidden">
+      <div style="text-align:center;margin-bottom:10px;">
+        <div style="font-size:2.2rem;">✅</div>
+        <h2 style="color:var(--pd);font-size:1.15rem;">बुकिंग यशस्वीरित्या नोंदवले गेले!</h2>
+        <p style="font-size:.84rem;color:var(--mut);">बुकिंग आयडी: <strong id="confBookingId"></strong></p>
+        <p id="fbConfNote" style="font-size:.76rem;color:#166534;font-weight:700;margin-top:4px;"></p>
+      </div>
+      <div class="rotp">
+        <div style="font-size:.8rem;font-weight:700;color:#92400e;">🔐 ड्रायव्हर आल्यावर देण्याचा कन्फर्मेशन OTP</div>
+        <div class="code" id="confRideOtp">----</div>
+        <div style="font-size:.73rem;color:#78350f;">गाडी आल्यावर प्रवास सुरू करण्यासाठी हा OTP ड्रायव्हरला सांगा.</div>
+        <button type="button" class="mbtn" style="background:#d97706;margin-top:7px;border-radius:14px;padding:6px 14px;" onclick="replayVoice()">🔊 कोमल आवाजात पुन्हा ऐका</button>
+      </div>
+      <div id="confSummary" style="background:var(--ps);padding:11px;border-radius:10px;font-size:.87rem;line-height:1.6;border:1px solid var(--pbr);"></div>
+      <a id="waLink" href="#" class="btn bwa">📲 WhatsApp वर बुकिंग पाठवा</a>
+      <a id="smsLink" href="#" class="btn bsms">📩 WhatsApp नसल्यास SMS ने पाठवा</a>
+      <a id="callLink" href="#" class="btn bcall">📞 ऑफिसला थेट कॉल करा</a>
+      <button type="button" class="btn bout" onclick="setView('home')">⬅️ मुख्य स्क्रीन / नवीन बुकिंग</button>
+    </div>
+    <div style="text-align:center;font-size:.73rem;color:var(--pd);opacity:.8;">यश ट्रान्सपोर्ट अ‍ॅप • आवृत्ती 4.2 (Firebase)</div>
+  </main>
+
+  <section class="wrap hidden" id="adminView">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+        <div class="stitle" style="margin:0;">⚙️ अ‍ॅडमिन नियंत्रण कक्ष</div>
+        <button type="button" class="bdng" onclick="setView('home')">⬅️ मुख्य स्क्रीन</button>
+      </div>
+      <div class="fb-badge" id="fbBadge">⚪ Firebase स्थिती तपासत आहे...</div>
+      <div class="live-alert hidden" id="liveAlert">
+        <span id="liveAlertTxt">🔔 नवीन बुकिंग आले!</span>
+        <button type="button" class="mbtn" style="background:#713f12;" onclick="document.getElementById('liveAlert').classList.add('hidden')">ठीक आहे</button>
+      </div>
+      <div class="tabs">
+        <button type="button" class="tbtn active" id="tabBookingsBtn" onclick="switchTab('bookings')">📋 बुकिंग</button>
+        <button type="button" class="tbtn" id="tabDriversBtn" onclick="switchTab('drivers')">🧑‍✈️ ड्रायव्हर</button>
+        <button type="button" class="tbtn" id="tabSettingsBtn" onclick="switchTab('settings')">💰 दर/सेटिंग्ज</button>
+      </div>
+
+      <div id="adminBookingsTab">
+        <div class="row2" style="margin-bottom:10px;">
+          <button type="button" class="btn bp" style="padding:9px;font-size:.83rem;" onclick="toggleManualForm()">➕ फोन बुकिंग नोंदवा</button>
+          <button type="button" class="btn bout" style="margin-top:0;padding:9px;font-size:.83rem;" onclick="syncAllAdmin(false)">🔄 लाइव्ह रिफ्रेश</button>
+        </div>
+        <div id="manualBookBox" class="soft hidden">
+          <div style="font-weight:700;color:var(--pd);margin-bottom:8px;">📞 नवीन फोन बुकिंग नोंदणी</div>
+          <div class="row2">
+            <div class="fg"><label>ग्राहक नाव *</label><input type="text" id="mbName" placeholder="नाव" /></div>
+            <div class="fg"><label>मोबाईल नंबर *</label><input type="tel" id="mbPhone" maxlength="10" placeholder="१० अंकी" /></div>
+          </div>
+          <div class="row2">
+            <div class="fg"><label>वाहन *</label><select id="mbVeh" onchange="onMbVehChange()"></select></div>
+            <div class="fg"><label>प्रकार</label><select id="mbType"><option value="oneway">एकेरी (One-Way)</option><option value="round">येऊन-जाऊन (Round)</option></select></div>
+          </div>
+          <div class="row2">
+            <div class="fg"><label>तारीख</label><input type="date" id="mbDate" /></div>
+            <div class="fg"><label>वेळ</label><input type="time" id="mbTime" /></div>
+          </div>
+          <div class="row2">
+            <div class="fg"><label>कोठून *</label><input type="text" id="mbPickup" list="mhPlacesList" placeholder="पिकअप" /></div>
+            <div class="fg"><label>कोठे *</label><input type="text" id="mbDrop" list="mhPlacesList" placeholder="ड्रॉप" /></div>
+          </div>
+          <div class="row2">
+            <div class="fg"><label>एकेरी अंतर (किमी)</label><input type="number" id="mbKm" value="3" min="1" /></div>
+            <div class="fg"><label>नाईट हॉल्ट (रात्री)</label><input type="number" id="mbHalt" value="0" min="0" max="15" /></div>
+          </div>
+          <div class="row2">
+            <div class="fg"><label>💳 अ‍ॅडव्हान्स रक्कम (₹)</label><input type="number" id="mbAdv" value="0" min="0" /></div>
+            <div class="fg"><label>ड्रायव्हर नेमा</label><select id="mbDrv"></select></div>
+          </div>
+          <button type="button" class="btn bp" style="padding:10px;" onclick="saveManualBook()">💾 बुकिंग सेव्ह करा</button>
+        </div>
+        <div id="bookingsList"></div>
+      </div>
+
+      <div id="adminDriversTab" class="hidden">
+        <div class="soft">
+          <div style="font-weight:700;color:var(--pd);margin-bottom:8px;" id="drvTitle">➕ नवीन ड्रायव्हर जोडा</div>
+          <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed var(--p);border-radius:10px;padding:8px;margin-bottom:10px;">
+            <div class="av" id="drvPhotoPrev">🧑‍✈️</div>
+            <div style="flex:1;"><label>📷 ड्रायव्हरचा फोटो निवडा</label><input type="file" id="drvPhotoInp" accept="image/*" onchange="onPhoto(event)" /></div>
+          </div>
+          <div class="row2">
+            <div class="fg"><label>ड्रायव्हर नाव *</label><input type="text" id="drvName" placeholder="संतोष पाटील" /></div>
+            <div class="fg"><label>मोबाईल नंबर *</label><input type="tel" id="drvPhone" maxlength="10" placeholder="१० अंकी" /></div>
+          </div>
+          <div class="row2">
+            <div class="fg"><label>वाहन प्रकार *</label><select id="drvVeh"><option>बाईक (Bike)</option><option selected>ऑटो-रिक्षा (Auto)</option><option>टॅक्सी (Taxi)</option><option>अ‍ॅपे (Ape)</option><option>छोटा हत्ती (Chhota Hathi)</option></select></div>
+            <div class="fg"><label>गाडी नंबर *</label><input type="text" id="drvVehNo" placeholder="MH-19-AB-1234" style="text-transform:uppercase;" /></div>
+          </div>
+          <div class="fg"><label>पूर्ण पत्ता *</label><input type="text" id="drvAddr" placeholder="साने नगर, अमळनेर" /></div>
+          <div class="row2">
+            <div class="fg"><label>आधार नंबर</label><input type="tel" id="drvAadhaar" maxlength="12" /></div>
+            <div class="fg"><label>लायसन्स नंबर</label><input type="text" id="drvLic" style="text-transform:uppercase;" /></div>
+          </div>
+          <div class="fg"><label>आर.सी. नंबर (RC)</label><input type="text" id="drvRc" style="text-transform:uppercase;" /></div>
+          <button type="button" class="btn bp" onclick="saveDrv()">💾 ड्रायव्हर माहिती सेव्ह करा</button>
+        </div>
+        <div id="driversList"></div>
+      </div>
+
+      <div id="adminSettingsTab" class="hidden">
+        <div class="soft">
+          <div style="font-weight:700;color:var(--pd);margin-bottom:6px;">🔔 कोमल व्हॉईस अलर्ट सेटिंग्ज</div>
+          <div class="row2" style="margin-bottom:6px;">
+            <button type="button" class="btn bp" style="padding:8px;font-size:.82rem;" id="voiceToggleBtn" onclick="toggleVoice()">🔊 व्हाईस अलर्ट: चालू</button>
+            <button type="button" class="btn bout" style="margin-top:0;padding:8px;font-size:.82rem;" onclick="testBookingAlert()">🎵 अलर्ट तपासा</button>
+          </div>
+          <div id="voiceInfo" style="font-size:.73rem;color:#4b5563;"></div>
+        </div>
+        <div class="soft" id="fbStatusInfo" style="font-size:.76rem;color:#374151;"></div>
+        <div class="fg"><label>ऑफिस WhatsApp / SMS नंबर (91 सह)</label><input type="tel" id="cfgWa" /></div>
+        <div class="fg"><label>अ‍ॅडमिन पिन (PIN — फक्त या फोनवर सुरक्षित)</label><input type="text" id="cfgPin" maxlength="6" /></div>
+        <div id="rateBox"></div>
+        <button type="button" class="btn bp" onclick="saveCfg()">सेटिंग्ज सेव्ह करा (सर्वांसाठी अपडेट)</button>
+        <div class="soft" style="margin-top:12px;">
+          <div style="font-weight:700;color:var(--pd);margin-bottom:4px;">💾 डेटा बॅकअप आणि रिस्टोअर</div>
+          <textarea id="bakBox" rows="2" placeholder="बॅकअप कोड..." style="font-size:.78rem;margin-bottom:8px;"></textarea>
+          <div class="row2">
+            <button type="button" class="btn bout" style="margin-top:0;padding:8px;" onclick="expData()">📤 बॅकअप कॉपी</button>
+            <button type="button" class="btn bp" style="padding:8px;" onclick="impData()">📥 रिस्टोअर</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-bg" id="otpModal">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;color:var(--pd);">📱 मोबाईल पडताळणी (OTP)</h3>
+      <p style="font-size:.84rem;color:var(--mut);">तुमच्या <strong id="otpPhoneShow"></strong> नंबरवर कोड पाठवला आहे.</p>
+      <div class="oban" id="otpHint">तुमचा OTP कोड: ----</div>
+      <div class="fg"><input type="tel" id="otpInp" maxlength="4" placeholder="४ अंकी OTP" style="text-align:center;font-size:1.2rem;letter-spacing:4px;" /></div>
+      <button type="button" class="btn bp" onclick="verifyOtp()">OTP तपासा आणि बुक करा</button>
+      <button type="button" class="btn bout" onclick="setView('home')">रद्द करा</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="pinModal">
+    <div class="modal">
+      <h3 style="margin-bottom:8px;color:var(--pd);">🔒 अ‍ॅडमिन लॉगिन</h3>
+      <p style="font-size:.84rem;color:var(--mut);margin-bottom:10px;">अ‍ॅडमिन पिन टाका (डिफॉल्ट: 1234)</p>
+      <div class="fg"><input type="password" id="pinInp" maxlength="6" placeholder="PIN टाका" style="text-align:center;font-size:1.2rem;" /></div>
+      <button type="button" class="btn bp" onclick="checkPin()">लॉगिन करा</button>
+      <button type="button" class="btn bout" onclick="setView('home')">बंद करा</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // येथे डबल कोट्समध्ये तुमची Firebase Realtime Database URL पेस्ट करा:
+    const FIREBASE_URL = "";
+    const FB = FIREBASE_URL.trim().replace(/\/+$/, "").replace(/\.json$/, "");
+
+    const DEF = { whatsappNumber:"919699633443", vehicles:{
+      bike:{name:"बाईक (Bike)",icon:"🏍️",capacity:"१ प्रवासी",base:15,perKm:8,nightHalt:100,available:true},
+      auto:{name:"ऑटो-रिक्षा (Auto)",icon:"🛺",capacity:"३ प्रवासी",base:25,perKm:12,nightHalt:200,available:true},
+      taxi:{name:"टॅक्सी (Taxi)",icon:"🚖",capacity:"४ प्रवासी",base:150,perKm:16,nightHalt:350,advanceAmount:500,available:true},
+      ape:{name:"अ‍ॅपे (Ape)",icon:"🚐",capacity:"प्रवासी / मध्यम माल",base:80,perKm:18,nightHalt:300,available:true},
+      chhota_hathi:{name:"छोटा हत्ती (Chhota Hathi)",icon:"🚚",capacity:"मोठी मालवाहतूक",base:200,perKm:25,nightHalt:500,available:true}
+    }};
+    const PTS = {
+      "स्टेशन रोड, अमळनेर":[21.0445,75.0592],"रेल्वे स्टेशन, अमळनेर":[21.0445,75.0592],"प्रताप कॉलेज रोड, अमळनेर":[21.0468,75.0665],
+      "साने नगर, अमळनेर":[21.0365,75.0640],"बस स्टँड, अमळनेर":[21.0412,75.0618],"मंगळ ग्रह मंदिर, अमळनेर":[21.0308,75.0545],
+      "दगडी दरवाजा, अमळनेर":[21.0398,75.0682],"अमळनेर (Amalner)":[21.0418,75.0630],"पाडळसे":[21.085,75.095],
+      "मारवड":[21.112,75.134],"बेटावद":[21.148,75.025],"धरणगाव (Dharangaon)":[21.016,75.274],"पारोळा (Parola)":[20.881,75.118],
+      "एरंडोल (Erandol)":[20.9245,75.3315],"चोपडा (Chopda)":[21.2485,75.2975],"जळगाव (Jalgaon)":[21.0077,75.5626],
+      "भुसावळ (Bhusawal)":[21.0436,75.7851],"चाळीसगाव (Chalisgaon)":[20.4628,74.9968],"पाचोरा (Pachora)":[20.6626,75.3519],
+      "जामनेर (Jamner)":[20.8087,75.7745],"रावेर (Raver)":[21.2478,76.0342],"यावल (Yawal)":[21.1683,75.6946],
+      "मुक्ताईनगर (Muktainagar)":[21.0569,76.0594],"भडगाव (Bhadgaon)":[20.666,75.231],"धुळे (Dhule)":[20.9042,74.7749],
+      "शिरपूर (Shirpur)":[21.3485,74.8805],"शिंदखेडा (Sindkheda)":[21.272,74.733],"साक्री (Sakri)":[20.996,74.316],
+      "नंदुरबार (Nandurbar)":[21.37,74.24],"शहादा (Shahada)":[21.545,74.47],"नवापूर (Navapur)":[21.166,73.8],
+      "तळोदा (Taloda)":[21.566,74.216],"नाशिक (Nashik)":[19.9975,73.7898],"मालेगाव (Malegaon)":[20.5579,74.5087],
+      "मनमाड (Manmad)":[20.2551,74.4393],"त्र्यंबकेश्वर (Trimbakeshwar)":[19.9322,73.5307],"शिर्डी (Shirdi)":[19.7645,74.4762],
+      "अहिल्यानगर / अहमदनगर (Ahilyanagar)":[19.0948,74.748],"पुणे (Pune)":[18.5204,73.8567],"पिंपरी-चिंचवड (Pimpri-Chinchwad)":[18.6298,73.7997],
+      "लोणावळा (Lonavala)":[18.7557,73.4091],"बारामती (Baramati)":[18.1514,74.5777],"जेजुरी (Jejuri)":[18.275,74.16],
+      "मुंबई (Mumbai)":[19.076,72.8777],"ठाणे (Thane)":[19.2183,72.9781],"कल्याण (Kalyan)":[19.2403,73.1305],
+      "नवी मुंबई (Navi Mumbai)":[19.033,73.0297],"पनवेल (Panvel)":[18.9894,73.1175],"वसई-विरार (Vasai-Virar)":[19.3919,72.8397],
+      "पालघर (Palghar)":[19.6967,72.7699],"अलिबाग / रायगड (Alibaug)":[18.6414,72.8722],"रत्नागिरी (Ratnagiri)":[16.9902,73.312],
+      "सिंधुदुर्ग (Sindhudurg)":[16.12,73.7],"सातारा (Satara)":[17.6805,74.0183],"महाबळेश्वर (Mahabaleshwar)":[17.9307,73.6477],
+      "कराड (Karad)":[17.2893,74.1814],"सांगली (Sangli)":[16.8524,74.5815],"मिरज (Miraj)":[16.8222,74.6509],
+      "कोल्हापूर (Kolhapur)":[16.705,74.2433],"सोलापूर (Solapur)":[17.6599,75.9064],"पंढरपूर (Pandharpur)":[17.6794,75.3235],
+      "अक्कलकोट (Akkalkot)":[17.5236,76.2054],"छत्रपती संभाजीनगर (Aurangabad)":[19.8762,75.3433],"जालना (Jalna)":[19.8347,75.8816],
+      "बीड (Beed)":[18.9891,75.7601],"परळी वैजनाथ (Parli)":[18.8486,76.5297],"धाराशिव / उस्मानाबाद (Dharashiv)":[18.186,76.0419],
+      "तुळजापूर (Tuljapur)":[18.0124,76.068],"लातूर (Latur)":[18.4088,76.5604],"नांदेड (Nanded)":[19.1383,77.321],
+      "परभणी (Parbhani)":[19.2608,76.7748],"हिंगोली (Hingoli)":[19.7174,77.1494],"बुलढाणा (Buldhana)":[20.5292,76.1842],
+      "शेगाव (Shegaon)":[20.7931,76.6987],"खामगाव (Khamgaon)":[20.7096,76.5675],"अकोला (Akola)":[20.7002,77.0082],
+      "वाशिम (Washim)":[20.1119,77.1313],"अमरावती (Amravati)":[20.932,77.7523],"यवतमाळ (Yavatmal)":[20.3888,78.1204],
+      "वर्धा (Wardha)":[20.7453,78.6022],"नागपूर (Nagpur)":[21.1458,79.0882],"भंडारा (Bhandara)":[21.1777,79.657],
+      "गोंदिया (Gondia)":[21.4624,80.1961],"चंद्रपूर (Chandrapur)":[19.9615,79.2961],"गडचिरोली (Gadchiroli)":[20.1809,80.0015]
+    };
+
+    const esc = s => String(s??"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    const ld = (k,f) => { try { return JSON.parse(localStorage.getItem(k)) || f; } catch(e){ return f; } };
+    let localPin = localStorage.getItem("ymt_pin") || (ld("ymt_config", {}).adminPin) || "1234";
+    let cfg = ld("ymt_config", DEF);
+    if(!cfg.vehicles || !cfg.vehicles.auto) cfg = JSON.parse(JSON.stringify(DEF));
+    function normCfg() {
+      Object.keys(DEF.vehicles).forEach(k => {
+        if(!cfg.vehicles[k]) cfg.vehicles[k] = JSON.parse(JSON.stringify(DEF.vehicles[k]));
+        if(cfg.vehicles[k].nightHalt === undefined) cfg.vehicles[k].nightHalt = DEF.vehicles[k].nightHalt;
+      });
+      if(cfg.vehicles.taxi.advanceAmount === undefined) cfg.vehicles.taxi.advanceAmount = 500;
+      delete cfg.adminPin;
+    }
+    normCfg(); localStorage.setItem("ymt_config", JSON.stringify(cfg));
+
+    let books = ld("ymt_bookings", []), drvs = ld("ymt_drivers", []);
+    let selV="auto", curOtp=null, pendB=null, lastB=null, pCoords=null, dCoords=null, edIdx=-1, dPhoto="", curView="home";
+    let voiceOn = localStorage.getItem("ymt_voice") !== "false", audioCtx=null, toastTimer=null, pollTimer=null, seenIds=new Set();
+    window._ttsU = null;
+
+    document.getElementById("mhPlacesList").innerHTML = Object.keys(PTS).map(p => `<option value="${esc(p)}"></option>`).join("");
+
+    // Firebase REST Helper
+    async function fbReq(path, method="GET", body=null) {
+      if(!FB) return { ok:false, off:true };
+      const opt = { method, headers:{"Content-Type":"application/json"} };
+      if(body !== null) opt.body = JSON.stringify(body);
+      const res = await fetch(`${FB}/${path}.json`, opt);
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return { ok:true, data: await res.json() };
+    }
+    function setFbBadge(state, txt) {
+      const b = document.getElementById("fbBadge"), info = document.getElementById("fbStatusInfo");
+      if(b){ b.className = "fb-badge" + (state==="ok"?" ok":state==="err"?" err":""); b.innerText = txt; }
+      if(info) info.innerHTML = FB ? `<strong>🔥 Firebase:</strong> ${esc(txt)}<br><span style="font-size:.7rem;word-break:break-all;">${esc(FB)}</span>` : `<strong>🔥 Firebase जोडायचे बाकी:</strong> <code>index.html</code> मधील <code>FIREBASE_URL</code> मध्ये तुमची लिंक पेस्ट करा.`;
+    }
+    const objToArr = o => !o ? [] : (Array.isArray(o) ? o.filter(Boolean) : Object.values(o).filter(Boolean)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
+    async function fbSyncConfig() {
+      if(!FB) return;
+      try {
+        const r = await fbReq("ymt_config");
+        if(r.ok && r.data && r.data.vehicles){
+          cfg = r.data; normCfg(); localStorage.setItem("ymt_config", JSON.stringify(cfg));
+          renderVeh(); updateFare();
+        }
+      } catch(e){}
+    }
+    async function fbPollBookings(isFirst) {
+      if(!FB){ setFbBadge("off", "⚪ Firebase URL जोडायची बाकी (फक्त या फोनवर डेटा)"); return; }
+      try {
+        const r = await fbReq("ymt_bookings");
+        const arr = objToArr(r.data);
+        const newFound = [];
+        if(isFirst){ seenIds = new Set(arr.map(x=>x.id)); }
+        else { arr.forEach(x=>{ if(x.id && !seenIds.has(x.id)){ seenIds.add(x.id); newFound.push(x); } }); }
+        books = arr; localStorage.setItem("ymt_bookings", JSON.stringify(books));
+        if(curView === "admin") renderBooks();
+        setFbBadge("ok", `🟢 Firebase लाइव्ह सिंक सुरू (${books.length} बुकिंग)`);
+        if(newFound.length > 0){
+          const nb = newFound[0], txt = `🔔 नवीन बुकिंग आले: ${nb.customerName} • ${nb.vehicleName} (₹${nb.fare})`;
+          const la = document.getElementById("liveAlert"); document.getElementById("liveAlertTxt").innerText = txt; la.classList.remove("hidden");
+          showToast(txt);
+          const advTxt = nb.advanceAmount > 0 ? `, अ‍ॅडव्हान्स ${nb.advanceAmount} रुपये` : "";
+          speak(`नमस्कार! नवीन बुकिंग आले आहे. ग्राहक ${nb.customerName}, वाहन ${nb.vehicleName}, ${nb.pickup} ते ${nb.drop}, एकूण भाडे ${nb.fare} रुपये${advTxt}.`);
+        }
+      } catch(e){
+        const st = /401|403/.test(e.message) ? "🔴 Firebase परवानगी बंद (Rules तपासा)" : "🔴 इंटरनेट किंवा Firebase जोडणी त्रुटी";
+        setFbBadge("err", st);
+      }
+    }
+    async function syncAllAdmin(isFirst) {
+      if(!FB){ setFbBadge("off", "⚪ Firebase URL जोडायची बाकी (फक्त या फोनवर डेटा)"); return; }
+      await fbPollBookings(isFirst);
+      try {
+        const dr = await fbReq("ymt_drivers");
+        if(dr.ok){ drvs = objToArr(dr.data); localStorage.setItem("ymt_drivers", JSON.stringify(drvs)); renderDrvs(); }
+      } catch(e){}
+      await fbSyncConfig();
+      if(!isFirst) showToast("✅ लाइव्ह डेटा अपडेट झाला!");
+    }
+    function startPoll(){ stopPoll(); if(FB) pollTimer = setInterval(()=>{ if(curView==="admin") fbPollBookings(false); else stopPoll(); }, 5000); }
+    function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast"); t.innerText = msg; t.style.display = "block";
+      clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.style.display="none"; }, 3400);
+    }
+    function unlockAudio() {
+      try {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if(C && !audioCtx) audioCtx = new C();
+        if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        if("speechSynthesis" in window) window.speechSynthesis.getVoices();
+      } catch(e){}
+    }
+    document.addEventListener("pointerdown", unlockAudio, { passive:true });
+
+    function playChime() {
+      try {
+        const C = window.AudioContext || window.webkitAudioContext; if(!C) return;
+        if(!audioCtx) audioCtx = new C();
+        if(audioCtx.state === "suspended") audioCtx.resume();
+        [523.25, 659.25, 783.99].forEach((fr,i)=>{
+          const o=audioCtx.createOscillator(), g=audioCtx.createGain(), t0=audioCtx.currentTime+i*0.11;
+          o.type="sine"; o.frequency.setValueAtTime(fr,t0);
+          g.gain.setValueAtTime(0.001,t0); g.gain.linearRampToValueAtTime(0.09,t0+0.03);
+          g.gain.exponentialRampToValueAtTime(0.001,t0+0.38);
+          o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0+0.4);
+        });
+      } catch(e){}
+    }
+    function pickSoftVoice(vs) {
+      const f = v => /female|woman|lekha|neerja|swara|priya|kalpana|heera|aditi|kavya|hia|hie|mrf|wavenet-a|wavenet-d/i.test((v.name||"")+" "+(v.voiceURI||""));
+      return vs.find(v=>/mr/i.test(v.lang)&&f(v)) || vs.find(v=>/hi/i.test(v.lang)&&f(v)) || vs.find(v=>/mr/i.test(v.lang)) || vs.find(v=>/hi/i.test(v.lang)) || vs.find(v=>/in/i.test(v.lang)&&f(v)) || null;
+    }
+    function speak(msg, force) {
+      if(!voiceOn && !force) return;
+      playChime();
+      try {
+        if(!("speechSynthesis" in window)) return;
+        const s = window.speechSynthesis;
+        if(s.speaking || s.pending) s.cancel();
+        if(s.paused) s.resume();
+        setTimeout(()=>{
+          const u = new SpeechSynthesisUtterance(msg); window._ttsU = u;
+          const v = pickSoftVoice(s.getVoices() || []);
+          if(v){ u.voice=v; u.lang=v.lang; } else { u.lang="hi-IN"; }
+          u.volume=1; u.rate=0.88; u.pitch=1.08;
+          if(s.paused) s.resume(); s.speak(u);
+        }, 220);
+      } catch(e){}
+    }
+    function refreshVoiceInfo() {
+      const btn=document.getElementById("voiceToggleBtn"), info=document.getElementById("voiceInfo");
+      if(btn) btn.innerText = voiceOn ? "🔊 व्हाईस अलर्ट: चालू" : "🔇 व्हाईस अलर्ट: बंद";
+      if(!info) return;
+      if(!("speechSynthesis" in window)){ info.innerText="⚠️ या ब्राउझरमध्ये आवाज सुविधा उपलब्ध नाही."; return; }
+      const v = pickSoftVoice(window.speechSynthesis.getVoices()||[]);
+      info.innerText = v ? `✅ सक्रिय आवाज: ${v.name} (${v.lang})` : "ℹ️ फोन Settings → Text-to-speech मधून मराठी/हिंदी आवाज डाउनलोड करा.";
+    }
+    if("speechSynthesis" in window){ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = refreshVoiceInfo; }
+    function toggleVoice() {
+      voiceOn = !voiceOn; localStorage.setItem("ymt_voice", voiceOn?"true":"false"); refreshVoiceInfo();
+      if(voiceOn){ speak("नमस्कार, यश ट्रान्सपोर्टचे कोमल व्हॉईस अलर्ट सुरू झाले आहेत.", true); showToast("🔊 व्हॉईस अलर्ट चालू"); }
+      else { if("speechSynthesis" in window) window.speechSynthesis.cancel(); showToast("🔇 व्हॉईस अलर्ट बंद"); }
+    }
+    function testBookingAlert(){ speak("नमस्कार! यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस अमळनेर मध्ये नवीन टॅक्सी बुकिंग आले आहे. एकूण भाडे १ हजार ५०० रुपये, अ‍ॅडव्हान्स ५०० रुपये आणि उर्वरित १ हजार रुपये आहे.", true); }
+    function replayVoice() {
+      if(!lastB) return;
+      const otpSp = String(lastB.rideOtp).split("").join(" ");
+      const advSp = lastB.advanceAmount>0 ? ` अ‍ॅडव्हान्स रक्कम ${lastB.advanceAmount} रुपये आणि उर्वरित रक्कम ${lastB.balanceAmount} रुपये आहे.` : "";
+      speak(`नमस्कार ${lastB.customerName}, यश मल्टी ट्रान्सपोर्टेशन सर्व्हिसेस अमळनेर मध्ये तुमचे ${lastB.vehicleName} बुकिंग यशस्वीरित्या नोंदवले गेले आहे. एकूण अंदाजे भाडे ${lastB.fare} रुपये आहे.${advSp} तुमचा कन्फर्मेशन ओटीपी ${otpSp} आहे. गाडी आल्यावर हा ओटीपी ड्रायव्हरला सांगा.`, true);
+    }
+
+    function setDT(dId, tId) {
+      const n=new Date(), pad=x=>String(x).padStart(2,"0"), dEl=document.getElementById(dId), tEl=document.getElementById(tId);
+      if(dEl) dEl.value=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;
+      if(tEl) tEl.value=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
+    }
+    function setView(v) {
+      curView = v; if(v !== "admin") stopPoll();
+      document.getElementById("pinModal").style.display = v==="pin"?"flex":"none";
+      document.getElementById("otpModal").style.display = v==="otp"?"flex":"none";
+      document.getElementById("adminView").classList.toggle("hidden", v!=="admin");
+      document.getElementById("customerView").classList.toggle("hidden", v==="admin");
+      document.getElementById("confirmationSection").classList.toggle("hidden", v!=="done");
+      document.getElementById("bookingFormSection").classList.toggle("hidden", v==="done");
+      document.getElementById("embedMapBox").classList.toggle("hidden", v!=="map");
+      document.getElementById("mapBtn").innerText = v==="map"?"✖ नकाशा बंद":"🗺️ नकाशा पहा";
+      if(v==="map") refreshMap();
+      const hb = document.getElementById("headerBtn");
+      hb.innerText = v==="home"?"🔒 अ‍ॅडमिन":"⬅️ मागे जा";
+      hb.classList.toggle("back", v!=="home");
+    }
+    function onHdrClick(){ if(curView!=="home"){ setView("home"); return; } document.getElementById("pinInp").value=""; setView("pin"); }
+
+    function matchPt(t) {
+      const q=(t||"").trim().toLowerCase(); if(!q) return null;
+      for(const k of Object.keys(PTS)){
+        const mr=k.split("(")[0].trim().toLowerCase(), en=(k.match(/\(([^)]+)\)/)?.[1]||"").toLowerCase();
+        if(q===k.toLowerCase()||q.includes(mr)||(en&&q.includes(en))) return PTS[k];
+      }
+      return null;
+    }
+    async function getPt(t) {
+      const m=matchPt(t); if(m) return m;
+      try { const q=/maharashtra|महाराष्ट्र/i.test(t)?t:t+", Maharashtra, India"; const d=await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`)).json(); if(d&&d[0]) return [parseFloat(d[0].lat),parseFloat(d[0].lon)]; } catch(e){}
+      return null;
+    }
+    async function calcDist() {
+      const p=document.getElementById("pickupLoc").value.trim(), d=document.getElementById("dropLoc").value.trim(), st=document.getElementById("routeStatus");
+      if(!p||!d){ updateFare(); return; }
+      st.innerText="⏳ मार्ग व अंतर मोजत आहे...";
+      if(!pCoords) pCoords=await getPt(p); if(!dCoords) dCoords=await getPt(d);
+      if(!pCoords||!dCoords){ st.innerText="ℹ️ अंतर सापडले नाही; खाली किमी स्वतः टाका."; updateFare(); return; }
+      const R=6371, r=Math.PI/180, dLat=(dCoords[0]-pCoords[0])*r, dLon=(dCoords[1]-pCoords[1])*r;
+      const a=Math.sin(dLat/2)**2+Math.cos(pCoords[0]*r)*Math.cos(dCoords[0]*r)*Math.sin(dLon/2)**2;
+      let km=Math.max(1,Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))*1.25*10)/10);
+      try { const res=await (await fetch(`https://router.project-osrm.org/route/v1/driving/${pCoords[1]},${pCoords[0]};${dCoords[1]},${dCoords[0]}?overview=false`)).json(); if(res?.routes?.[0]?.distance) km=Math.max(1,Math.round((res.routes[0].distance/1000)*10)/10); } catch(e){}
+      document.getElementById("distanceKm").value=km;
+      const f=updateFare(); st.innerText=`✅ एकेरी अंतर: ${km} किमी | एकूण अंदाजे भाडे: ₹${f.total}`;
+      if(curView==="map") refreshMap();
+    }
+    function setLoc(id,t){ document.getElementById(id).value=t; if(id==="pickupLoc") pCoords=matchPt(t); else dCoords=matchPt(t); calcDist(); }
+    function getGPS() {
+      const gs=document.getElementById("gpsStatus"); if(!navigator.geolocation){ gs.innerText="⚠️ GPS उपलब्ध नाही."; return; }
+      gs.innerText="📡 लोकेशन शोधत आहे...";
+      navigator.geolocation.getCurrentPosition(p=>{ pCoords=[p.coords.latitude,p.coords.longitude]; document.getElementById("pickupLoc").value=`सध्याचे लोकेशन (${pCoords[0].toFixed(4)}, ${pCoords[1].toFixed(4)})`; gs.innerText="✅ GPS लोकेशन मिळाले!"; calcDist(); },()=>{ gs.innerText="⚠️ लोकेशन परवानगी नाकारली किंवा GPS बंद आहे."; },{enableHighAccuracy:true,timeout:8000});
+    }
+    function refreshMap() {
+      const p=document.getElementById("pickupLoc").value.trim(), d=document.getElementById("dropLoc").value.trim();
+      const o=pCoords?`${pCoords[0]},${pCoords[1]}`:encodeURIComponent((p||"Amalner")+", Maharashtra"), dst=dCoords?`${dCoords[0]},${dCoords[1]}`:encodeURIComponent((d||"Amalner")+", Maharashtra");
+      document.getElementById("gmapFrame").src=(p&&d)?`https://maps.google.com/maps?saddr=${o}&daddr=${dst}&output=embed`:`https://maps.google.com/maps?q=${o}&z=14&output=embed`;
+    }
+
+    function updateHaltOpts() {
+      const v=cfg.vehicles[selV], nh=parseFloat(v.nightHalt)||0, sel=document.getElementById("nightHaltSel"), cv=sel.value||"0";
+      sel.innerHTML=["नाही (₹0)",`१ रात्र (+₹${nh})`,`२ रात्री (+₹${nh*2})`,`३ रात्री (+₹${nh*3})`,`४ रात्री (+₹${nh*4})`,`५ रात्री (+₹${nh*5})`].map((l,i)=>`<option value="${i}" ${String(i)===cv?"selected":""}>${l}</option>`).join("");
+    }
+    function renderVeh() {
+      document.getElementById("vehicleGrid").innerHTML=Object.keys(cfg.vehicles).map(k=>{
+        const v=cfg.vehicles[k], nh=parseFloat(v.nightHalt)||0, av=v.available!==false;
+        const advTag=(k==="taxi"&&(parseFloat(v.advanceAmount)||0)>0)?`<div class="vadv">💳 अ‍ॅडव्हान्स: ₹${v.advanceAmount}</div>`:"";
+        return `<div class="vcard ${selV===k?"active":""} ${!av?"off":""}" onclick="pickV('${k}')">${!av?'<span class="busy">व्यस्त</span>':''}<div style="font-size:1.85rem;">${v.icon}</div><div style="font-weight:700;font-size:.9rem;">${esc(v.name)}</div><div style="font-size:.73rem;color:var(--mut);">${esc(v.capacity||"")}</div><div style="font-size:.76rem;font-weight:700;color:var(--p);margin-top:3px;">सुरुवात ₹${v.base} + ₹${v.perKm}/किमी</div><div class="vhalt">🌙 नाईट हॉल्ट: ₹${nh}/रात्र</div>${advTag}</div>`;
+      }).join("");
+      updateHaltOpts();
+    }
+    function pickV(k){ if(cfg.vehicles[k].available===false){ showToast("हे वाहन सध्या व्यस्त आहे."); return; } selV=k; if(k==="taxi") document.getElementById("advAmt").value=cfg.vehicles.taxi.advanceAmount||500; renderVeh(); updateFare(); }
+    function updateFare() {
+      const v=cfg.vehicles[selV], km=Math.max(1,parseFloat(document.getElementById("distanceKm").value)||1), isR=document.getElementById("tripType").value==="round", eKm=isR?km*2:km;
+      const nts=parseInt(document.getElementById("nightHaltSel").value)||0, hExt=nts*(parseFloat(v.nightHalt)||0), total=Math.round(v.base+eKm*v.perKm+hExt);
+      const isTaxi=selV==="taxi"; document.getElementById("advBox").classList.toggle("hidden",!isTaxi);
+      const adv=isTaxi?Math.max(0,Math.min(total,Math.round(parseFloat(document.getElementById("advAmt").value)||0))):0, bal=Math.max(0,total-adv);
+      document.getElementById("fareLabel").innerText=isR?`एकूण भाडे (परतीसह ${eKm} किमी):`:(nts>0?`एकूण भाडे (नाईट हॉल्ट ₹${hExt} सह):`:"अंदाजे भाडे:");
+      document.getElementById("estimatedFare").innerText=`₹${total}`;
+      const fb=document.getElementById("fareBreakup"); fb.classList.toggle("hidden",adv<=0);
+      if(adv>0) fb.innerText=`💳 अ‍ॅडव्हान्स रक्कम: ₹${adv}  |  उर्वरित रक्कम (ड्रायव्हरकडे देय): ₹${bal}`;
+      return { total, adv, bal, eKm, nts, hExt, isR };
+    }
+
+    function initBook() {
+      const v=cfg.vehicles[selV], name=document.getElementById("custName").value.trim(), phone=document.getElementById("custPhone").value.trim();
+      const td=document.getElementById("tripDate").value, tt=document.getElementById("tripTime").value, p=document.getElementById("pickupLoc").value.trim(), d=document.getElementById("dropLoc").value.trim();
+      if(!name||!/^\d{10}$/.test(phone)||!p||!d||!td||!tt){ showToast("कृपया नाव, १० अंकी मोबाईल नंबर, तारीख-वेळ आणि पत्ता भरा."); speak("कृपया सर्व आवश्यक माहिती अचूक भरा."); return; }
+      const f=updateFare(), o=pCoords?`${pCoords[0]},${pCoords[1]}`:encodeURIComponent(p+", Maharashtra"), dst=dCoords?`${dCoords[0]},${dCoords[1]}`:encodeURIComponent(d+", Maharashtra");
+      pendB={ id:"YMT-"+Date.now().toString().slice(-5)+Math.floor(10+Math.random()*89), createdAt:Date.now(), date:new Date().toLocaleString("mr-IN"), tripDate:td, tripTime:tt, tripTypeLabel:f.isR?"येऊन-जाऊन (Round Trip)":"एकेरी (One-Way)", vehicleName:v.name, customerName:name, customerPhone:phone, pickup:p, drop:d, distance:f.eKm, nightHaltNights:f.nts, nightHaltCharge:f.hExt, fare:f.total, advanceAmount:f.adv, balanceAmount:f.bal, notes:document.getElementById("tripNotes").value.trim()||"काही नाही", mapLink:`https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${dst}`, driverId:"", rideOtp:Math.floor(1000+Math.random()*9000).toString(), otpVerified:false, status:"नवीन (Pending)" };
+      curOtp=Math.floor(1000+Math.random()*9000).toString();
+      document.getElementById("otpPhoneShow").innerText=phone; document.getElementById("otpHint").innerText=`तुमचा पडताळणी OTP: ${curOtp}`; document.getElementById("otpInp").value="";
+      setView("otp"); speak("मोबाईल पडताळणीसाठी चार अंकी ओटीपी तयार झाला आहे. कृपया स्क्रीनवरील कोड टाका.");
+    }
+    function verifyOtp() {
+      if(document.getElementById("otpInp").value.trim()!==curOtp){ showToast("चुकीचा OTP! पुन्हा तपासा."); speak("ओटीपी चुकीचा आहे. कृपया पुन्हा तपासा."); return; }
+      const b=pendB; books.unshift(b); localStorage.setItem("ymt_bookings",JSON.stringify(books)); lastB=b;
+      const hi=b.nightHaltNights>0?`${b.nightHaltNights} रात्र (₹${b.nightHaltCharge})`:"नाही";
+      const advRow=b.advanceAmount>0?`<br><strong>💳 अ‍ॅडव्हान्स:</strong> ₹${b.advanceAmount} | <strong>उर्वरित:</strong> ₹${b.balanceAmount}`:"";
+      const advTxt=b.advanceAmount>0?`\nअ‍ॅडव्हान्स: ₹${b.advanceAmount} | उर्वरित: ₹${b.balanceAmount}`:"";
+      document.getElementById("confBookingId").innerText=b.id; document.getElementById("confRideOtp").innerText=b.rideOtp;
+      document.getElementById("confSummary").innerHTML=`<strong>वाहन:</strong> ${esc(b.vehicleName)} (${esc(b.tripTypeLabel)})<br><strong>तारीख व वेळ:</strong> ${esc(b.tripDate)} | ${esc(b.tripTime)}<br><strong>नाव:</strong> ${esc(b.customerName)} (${esc(b.customerPhone)})<br><strong>कोठून:</strong> ${esc(b.pickup)}<br><strong>कोठे:</strong> ${esc(b.drop)}<br><strong>अंतर:</strong> ${b.distance} किमी | <strong>नाईट हॉल्ट:</strong> ${hi}<br><strong>एकूण भाडे:</strong> ₹${b.fare}${advRow}<br><span style="font-size:.77rem;color:#6b7280;">*टोल, पार्किंग व वेटिंग चार्ज वेगळे लागू राहतील.</span>`;
+      const off=cfg.whatsappNumber.replace(/\D/g,""), wa=`*नवीन बुकिंग - यश ट्रान्सपोर्ट*\nID: ${b.id} | OTP: ${b.rideOtp}\nतारीख/वेळ: ${b.tripDate} ${b.tripTime}\nवाहन: ${b.vehicleName} (${b.tripTypeLabel})\nग्राहक: ${b.customerName} (${b.customerPhone})\n${b.pickup} ➔ ${b.drop} (${b.distance} किमी)\nनाईट हॉल्ट: ${hi}\nएकूण भाडे: ₹${b.fare}${advTxt}\n(टोल/पार्किंग वेगळे)\nमॅप: ${b.mapLink}`;
+      const sms=`यश ट्रान्सपोर्ट: ${b.id}, OTP:${b.rideOtp}, ${b.tripDate} ${b.tripTime}, ${b.vehicleName}, ${b.pickup} ते ${b.drop}, Rs.${b.fare}${b.advanceAmount>0?`, Adv:Rs.${b.advanceAmount}, Bal:Rs.${b.balanceAmount}`:""}`;
+      document.getElementById("waLink").href=`https://api.whatsapp.com/send?phone=${off}&text=${encodeURIComponent(wa)}`;
+      document.getElementById("smsLink").href=`sms:+${off}?body=${encodeURIComponent(sms)}`;
+      document.getElementById("callLink").href=`tel:+${off}`;
+      const fn=document.getElementById("fbConfNote"); fn.innerText=FB?"⏳ ऑफिसला ऑनलाइन बुकिंग पाठवत आहे...":"ℹ️ खालील WhatsApp किंवा SMS बटणावरून बुकिंग ऑफिसला पाठवा.";
+      ["custName","custPhone","pickupLoc","dropLoc","tripNotes"].forEach(id=>document.getElementById(id).value="");
+      document.getElementById("nightHaltSel").value="0"; document.getElementById("tripType").value="oneway";
+      document.getElementById("advAmt").value=cfg.vehicles.taxi.advanceAmount||500;
+      setDT("tripDate","tripTime"); pCoords=null; dCoords=null; updateFare();
+      setView("done"); replayVoice();
+      if(FB){
+        fbReq("ymt_bookings/"+b.id,"PUT",b).then(()=>{ fn.innerText="✅ तुमचे बुकिंग थेट ऑफिस अ‍ॅडमिनकडे पाठवले गेले आहे!"; }).catch(()=>{ fn.style.color="#991b1b"; fn.innerText="⚠️ ऑनलाइन सिंक अपयशी; कृपया खालील WhatsApp/SMS ने पाठवा."; });
+      }
+    }
+
+    function checkPin() {
+      if(document.getElementById("pinInp").value.trim()!==localPin){ showToast("चुकीचा अ‍ॅडमिन पिन!"); speak("चुकीचा पिन. कृपया पुन्हा प्रयत्न करा."); return; }
+      renderBooks(); renderDrvs(); loadCfg(); refreshVoiceInfo(); setView("admin");
+      speak("नमस्कार, अ‍ॅडमिन नियंत्रण कक्षात आपले स्वागत आहे.");
+      syncAllAdmin(true).then(()=>{
+        const pn=books.filter(b=>b.status==="नवीन (Pending)").length;
+        if(pn>0) showToast(`🔔 सध्या ${pn} नवीन बुकिंग प्रतीक्षेत आहेत.`);
+      });
+      startPoll();
+    }
+    function switchTab(t){ ["bookings","drivers","settings"].forEach(x=>{ document.getElementById("tab"+x[0].toUpperCase()+x.slice(1)+"Btn").classList.toggle("active",x===t); document.getElementById("admin"+x[0].toUpperCase()+x.slice(1)+"Tab").classList.toggle("hidden",x!==t); }); if(t==="settings") refreshVoiceInfo(); }
+
+    function onMbVehChange(){ document.getElementById("mbAdv").value=document.getElementById("mbVeh").value==="taxi"?(cfg.vehicles.taxi.advanceAmount||500):0; }
+    function toggleManualForm() {
+      const box=document.getElementById("manualBookBox"); box.classList.toggle("hidden");
+      if(!box.classList.contains("hidden")){
+        document.getElementById("mbVeh").innerHTML=Object.keys(cfg.vehicles).map(k=>`<option value="${k}">${esc(cfg.vehicles[k].name)}</option>`).join("");
+        document.getElementById("mbDrv").innerHTML=`<option value="">-- नंतर नेमा --</option>`+drvs.map(d=>`<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.vehicleNo)})</option>`).join("");
+        setDT("mbDate","mbTime"); onMbVehChange();
+      }
+    }
+    function saveManualBook() {
+      const name=document.getElementById("mbName").value.trim(), phone=document.getElementById("mbPhone").value.trim(), p=document.getElementById("mbPickup").value.trim(), d=document.getElementById("mbDrop").value.trim();
+      if(!name||!/^\d{10}$/.test(phone)||!p||!d){ showToast("नाव, १० अंकी मोबाईल नंबर, पिकअप व ड्रॉप भरा."); return; }
+      const vk=document.getElementById("mbVeh").value, v=cfg.vehicles[vk], isR=document.getElementById("mbType").value==="round", km=Math.max(1,parseFloat(document.getElementById("mbKm").value)||1), eKm=isR?km*2:km;
+      const nts=Math.max(0,parseInt(document.getElementById("mbHalt").value)||0), hC=nts*(parseFloat(v.nightHalt)||0), fare=Math.round(v.base+eKm*v.perKm+hC);
+      const adv=Math.max(0,Math.min(fare,Math.round(parseFloat(document.getElementById("mbAdv").value)||0))), bal=Math.max(0,fare-adv);
+      const b={ id:"YMT-"+Date.now().toString().slice(-5)+Math.floor(10+Math.random()*89), createdAt:Date.now(), date:new Date().toLocaleString("mr-IN"), tripDate:document.getElementById("mbDate").value||"-", tripTime:document.getElementById("mbTime").value||"-", tripTypeLabel:isR?"येऊन-जाऊन (Round Trip)":"एकेरी (One-Way)", vehicleName:v.name, customerName:name, customerPhone:phone, pickup:p, drop:d, distance:eKm, nightHaltNights:nts, nightHaltCharge:hC, fare, advanceAmount:adv, balanceAmount:bal, notes:"फोन बुकिंग", mapLink:`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(p+", Maharashtra")}&destination=${encodeURIComponent(d+", Maharashtra")}`, driverId:document.getElementById("mbDrv").value, rideOtp:Math.floor(1000+Math.random()*9000).toString(), otpVerified:false, status:"कन्फर्म (Confirmed)" };
+      seenIds.add(b.id); books.unshift(b); localStorage.setItem("ymt_bookings",JSON.stringify(books));
+      ["mbName","mbPhone","mbPickup","mbDrop"].forEach(id=>document.getElementById(id).value="");
+      document.getElementById("manualBookBox").classList.add("hidden"); renderBooks();
+      showToast(`✅ फोन बुकिंग ${b.id} सेव्ह (₹${fare})`);
+      speak(`नवीन फोन बुकिंग यशस्वीरित्या नोंदवले गेले आहे. ग्राहक ${name}, वाहन ${v.name}, एकूण भाडे ${fare} रुपये${adv>0?`, अ‍ॅडव्हान्स ${adv} रुपये आणि उर्वरित ${bal} रुपये`:""}.`);
+      if(FB) fbReq("ymt_bookings/"+b.id,"PUT",b).catch(()=>showToast("⚠️ क्लाउड सिंक अपयशी"));
+    }
+
+    function onPhoto(e) {
+      const f=e.target.files?.[0]; if(!f) return; const r=new FileReader();
+      r.onload=ev=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=140; c.height=140; c.getContext("2d").drawImage(im,0,0,140,140); dPhoto=c.toDataURL("image/jpeg",0.7); document.getElementById("drvPhotoPrev").innerHTML=`<img src="${dPhoto}">`; }; im.src=ev.target.result; };
+      r.readAsDataURL(f);
+    }
+    function saveDrv() {
+      const name=document.getElementById("drvName").value.trim(), phone=document.getElementById("drvPhone").value.trim(), vno=document.getElementById("drvVehNo").value.trim().toUpperCase(), addr=document.getElementById("drvAddr").value.trim();
+      if(!name||!/^\d{10}$/.test(phone)||!vno||!addr){ showToast("नाव, १० अंकी फोन, गाडी नंबर व पत्ता भरा."); return; }
+      const o={ id:edIdx>=0?drvs[edIdx].id:"DRV-"+Date.now().toString().slice(-5), createdAt:Date.now(), name, phone, vehicleType:document.getElementById("drvVeh").value, vehicleNo:vno, address:addr, aadhaar:document.getElementById("drvAadhaar").value.trim()||"नोंद नाही", license:document.getElementById("drvLic").value.trim().toUpperCase()||"नोंद नाही", rcNo:document.getElementById("drvRc").value.trim().toUpperCase()||"नोंद नाही", photo:dPhoto };
+      if(edIdx>=0) drvs[edIdx]=o; else drvs.unshift(o);
+      localStorage.setItem("ymt_drivers",JSON.stringify(drvs)); edIdx=-1; dPhoto="";
+      document.getElementById("drvTitle").innerText="➕ नवीन ड्रायव्हर जोडा"; document.getElementById("drvPhotoPrev").innerHTML="🧑‍✈️";
+      ["drvName","drvPhone","drvVehNo","drvAddr","drvAadhaar","drvLic","drvRc","drvPhotoInp"].forEach(id=>document.getElementById(id).value="");
+      renderDrvs(); showToast("✅ ड्रायव्हर माहिती सेव्ह झाली!"); speak(`ड्रायव्हर ${name} यांची माहिती सुरक्षित सेव्ह झाली आहे.`);
+      if(FB) fbReq("ymt_drivers/"+o.id,"PUT",o).catch(()=>showToast("⚠️ क्लाउड सिंक अपयशी"));
+    }
+    function editDrv(i){ const d=drvs[i]; edIdx=i; dPhoto=d.photo||""; document.getElementById("drvTitle").innerText="✏️ ड्रायव्हर माहिती बदला"; document.getElementById("drvName").value=d.name; document.getElementById("drvPhone").value=d.phone; document.getElementById("drvVeh").value=d.vehicleType; document.getElementById("drvVehNo").value=d.vehicleNo; document.getElementById("drvAddr").value=d.address; document.getElementById("drvAadhaar").value=d.aadhaar==="नोंद नाही"?"":d.aadhaar; document.getElementById("drvLic").value=d.license==="नोंद नाही"?"":d.license; document.getElementById("drvRc").value=d.rcNo==="नोंद नाही"?"":d.rcNo; document.getElementById("drvPhotoPrev").innerHTML=dPhoto?`<img src="${dPhoto}">`:"🧑‍✈️"; }
+    function delDrv(i){ if(confirm("हा ड्रायव्हर काढायचा का?")){ const id=drvs[i].id; drvs.splice(i,1); localStorage.setItem("ymt_drivers",JSON.stringify(drvs)); renderDrvs(); showToast("ड्रायव्हर काढला गेला."); speak("ड्रायव्हरची नोंद यादीतून काढली आहे."); if(FB) fbReq("ymt_drivers/"+id,"DELETE").catch(()=>{}); } }
+    function renderDrvs() {
+      const el=document.getElementById("driversList"); if(!drvs.length){ el.innerHTML=`<p style="text-align:center;color:var(--mut);padding:12px;">कोणताही ड्रायव्हर नोंदवलेला नाही.</p>`; return; }
+      el.innerHTML=drvs.map((d,i)=>`<div class="item"><div style="display:flex;align-items:center;gap:10px;"><div class="av">${d.photo?`<img src="${d.photo}">`:"🧑‍✈️"}</div><div style="flex:1;"><div class="ihdr"><span>${esc(d.name)} (${esc(d.phone)})</span><span style="color:var(--p);">${esc(d.vehicleNo)}</span></div><div>🚗 ${esc(d.vehicleType)} | 🏠 ${esc(d.address)}</div></div></div><div class="dgrid"><div><strong>आधार:</strong> ${esc(d.aadhaar)}</div><div><strong>लायसन्स:</strong> ${esc(d.license)}</div><div><strong>RC:</strong> ${esc(d.rcNo)}</div><div><strong>ID:</strong> ${esc(d.id)}</div></div><div class="acts"><a href="tel:+91${esc(d.phone)}" class="mbtn" style="background:#374151;">📞 कॉल</a><a href="https://api.whatsapp.com/send?phone=91${esc(d.phone)}&text=${encodeURIComponent(`नमस्कार ${d.name}, तुम्ही सध्या कोणत्या एरियात आहात? कृपया WhatsApp Live Location पाठवा.`)}" class="mbtn" style="background:var(--p);">📍 लोकेशन</a><button type="button" class="mbtn" style="background:#d97706;" onclick="editDrv(${i})">✏️ एडिट</button><button type="button" class="mbtn" style="background:var(--pd);" onclick="delDrv(${i})">🗑️</button></div></div>`).join("");
+    }
+
+    function assignDrv(i, id) {
+      books[i].driverId=id; localStorage.setItem("ymt_bookings",JSON.stringify(books)); renderBooks();
+      const d=drvs.find(x=>x.id===id); if(d){ showToast(`ड्रायव्हर ${d.name} नेमले गेले.`); speak(`ड्रायव्हर ${d.name} यांची नेमणूक पूर्ण झाली आहे.`); }
+      if(FB) fbReq("ymt_bookings/"+books[i].id,"PUT",books[i]).catch(()=>{});
+    }
+    function setStatus(i, st) {
+      books[i].status=st; localStorage.setItem("ymt_bookings",JSON.stringify(books)); showToast(`स्थिती: ${st}`);
+      const m={"कन्फर्म (Confirmed)":"बुकिंग कन्फर्म झाले आहे.","प्रवास सुरू (On Trip)":"प्रवास सुरू झाला आहे.","पूर्ण (Completed)":"प्रवास यशस्वीरित्या पूर्ण झाला आहे. धन्यवाद.","रद्द (Cancelled)":"हे बुकिंग रद्द करण्यात आले आहे."};
+      if(m[st]) speak(m[st]);
+      if(FB) fbReq("ymt_bookings/"+books[i].id,"PUT",books[i]).catch(()=>{});
+    }
+    function checkRotp(i) {
+      if(document.getElementById("ro_"+i).value.trim()===books[i].rideOtp){ books[i].otpVerified=true; books[i].status="प्रवास सुरू (On Trip)"; localStorage.setItem("ymt_bookings",JSON.stringify(books)); renderBooks(); showToast("✅ OTP पडताळणी पूर्ण!"); speak("कन्फर्मेशन ओटीपी बरोबर आहे. प्रवास सुखकर आणि सुरक्षित सुरू झाला आहे."); if(FB) fbReq("ymt_bookings/"+books[i].id,"PUT",books[i]).catch(()=>{}); }
+      else { showToast("चुकीचा OTP!"); speak("ओटीपी चुकीचा आहे. कृपया ग्राहकाकडून पुन्हा तपासा."); }
+    }
+    function delBook(i){ if(confirm("हे बुकिंग काढायचे का?")){ const id=books[i].id; seenIds.delete(id); books.splice(i,1); localStorage.setItem("ymt_bookings",JSON.stringify(books)); renderBooks(); showToast("बुकिंग काढले गेले."); speak("बुकिंग यादीतून काढले आहे."); if(FB) fbReq("ymt_bookings/"+id,"DELETE").catch(()=>{}); } }
+    function renderBooks() {
+      const el=document.getElementById("bookingsList"); if(!books.length){ el.innerHTML=`<p style="text-align:center;color:var(--mut);padding:14px;">अद्याप कोणतेही बुकिंग नाही.</p>`; return; }
+      el.innerHTML=books.map((b,i)=>{
+        const drv=drvs.find(d=>d.id===b.driverId), opts=`<option value="">-- ड्रायव्हर निवडा --</option>`+drvs.map(d=>`<option value="${esc(d.id)}" ${b.driverId===d.id?"selected":""}>${esc(d.name)} (${esc(d.vehicleNo)})</option>`).join("");
+        const dt=b.tripDate?`<div style="font-size:.77rem;color:var(--pd);font-weight:600;">📅 ${esc(b.tripDate)} ⏰ ${esc(b.tripTime||"")} • ${esc(b.tripTypeLabel||"एकेरी")}</div>`:"";
+        const hl=(b.nightHaltNights>0)?`<div style="font-size:.77rem;color:#92400e;font-weight:600;">🌙 नाईट हॉल्ट: ${b.nightHaltNights} रात्र (+₹${b.nightHaltCharge})</div>`:"";
+        const av=(b.advanceAmount>0)?`<div style="font-size:.77rem;color:#1e40af;font-weight:700;">💳 अ‍ॅडव्हान्स: ₹${b.advanceAmount} | उर्वरित: ₹${b.balanceAmount}</div>`:"";
+        const orow=b.otpVerified?`<div style="color:#15803d;font-weight:700;font-size:.77rem;margin-top:4px;">✅ OTP (${esc(b.rideOtp)}) पडताळणी पूर्ण</div>`:`<div style="display:flex;gap:6px;align-items:center;margin-top:6px;"><span style="font-size:.77rem;font-weight:700;">🔐 OTP: ${esc(b.rideOtp||"----")}</span><input type="tel" id="ro_${i}" maxlength="4" placeholder="OTP" style="width:76px;padding:4px;"><button type="button" class="mbtn" style="background:#d97706;" onclick="checkRotp(${i})">तपासा</button></div>`;
+        const cm=`नमस्कार ${b.customerName}, यश ट्रान्सपोर्ट बुकिंग ${b.id} (${b.tripDate||""} ${b.tripTime||""}) कन्फर्म.${drv?` ड्रायव्हर: ${drv.name} (${drv.phone}), गाडी: ${drv.vehicleNo}.`:""}${b.advanceAmount>0?` अ‍ॅडव्हान्स: ₹${b.advanceAmount}, उर्वरित: ₹${b.balanceAmount}.`:""} OTP: ${b.rideOtp}`;
+        const dm=`ड्युटी ${b.id} (${b.tripDate||""} ${b.tripTime||""}): ${b.customerName} (${b.customerPhone}), ${b.pickup} ते ${b.drop}, एकूण ₹${b.fare}${b.advanceAmount>0?`, अ‍ॅडव्हान्स ₹${b.advanceAmount}, वसूल उर्वरित ₹${b.balanceAmount}`:""}. ग्राहकाकडून OTP घेऊन प्रवास सुरू करा.`;
+        const db=drv?`<a href="https://api.whatsapp.com/send?phone=91${esc(drv.phone)}&text=${encodeURIComponent(dm)}" class="mbtn" style="background:var(--p);">📲 ड्युटी</a>`:``;
+        const stOpts=["नवीन (Pending)","कन्फर्म (Confirmed)","प्रवास सुरू (On Trip)","पूर्ण (Completed)","रद्द (Cancelled)"].map(s=>`<option ${b.status===s?"selected":""}>${s}</option>`).join("");
+        return `<div class="item"><div class="ihdr"><span>${esc(b.id)} • ${esc(b.vehicleName)}</span><span style="color:var(--p);">₹${b.fare}</span></div><div><strong>${esc(b.customerName)}</strong> (${esc(b.customerPhone)})</div>${dt}<div>📍 ${esc(b.pickup)} ➔ ${esc(b.drop)} (${b.distance} किमी)</div>${hl}${av}${orow}<select onchange="assignDrv(${i},this.value)" style="margin-top:6px;padding:5px;font-size:.81rem;">${opts}</select><div class="acts"><select onchange="setStatus(${i},this.value)" style="width:auto;padding:4px 6px;font-size:.76rem;">${stOpts}</select><a href="tel:+91${esc(b.customerPhone)}" class="mbtn" style="background:#374151;">📞 कॉल</a><a href="https://api.whatsapp.com/send?phone=91${esc(b.customerPhone)}&text=${encodeURIComponent(cm)}" class="mbtn" style="background:var(--wa);">💬 WA</a><a href="sms:+91${esc(b.customerPhone)}?body=${encodeURIComponent(cm)}" class="mbtn" style="background:var(--pb);">📩 SMS</a>${db}<button type="button" class="mbtn" style="background:var(--pd);" onclick="delBook(${i})">🗑️</button></div></div>`;
+      }).join("");
+    }
+
+    function loadCfg() {
+      document.getElementById("cfgWa").value=cfg.whatsappNumber; document.getElementById("cfgPin").value=localPin;
+      document.getElementById("rateBox").innerHTML=Object.keys(cfg.vehicles).map(k=>{
+        const v=cfg.vehicles[k], av=v.available!==false;
+        const advField=k==="taxi"?`<div style="grid-column:span 2;"><label style="font-size:.72rem;color:#1e3a8a;">💳 टॅक्सी डिफॉल्ट अ‍ॅडव्हान्स रक्कम (₹)</label><input type="number" id="adv_${k}" value="${v.advanceAmount||500}" min="0"></div>`:"";
+        return `<div style="border:1px solid var(--pbr);background:#fff;padding:9px;border-radius:9px;margin-bottom:9px;"><strong>${v.icon} ${esc(v.name)}</strong><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px;"><div><label style="font-size:.72rem;">सुरुवात भाडे (₹)</label><input type="number" id="b_${k}" value="${v.base}"></div><div><label style="font-size:.72rem;">प्रति किमी दर (₹)</label><input type="number" id="k_${k}" value="${v.perKm}"></div><div><label style="font-size:.72rem;">🌙 नाईट हॉल्ट (₹/रात्र)</label><input type="number" id="nh_${k}" value="${v.nightHalt||0}"></div><div><label style="font-size:.72rem;">स्थिती</label><select id="a_${k}"><option value="true" ${av?"selected":""}>उपलब्ध</option><option value="false" ${!av?"selected":""}>व्यस्त</option></select></div>${advField}</div></div>`;
+      }).join("");
+    }
+    function saveCfg() {
+      cfg.whatsappNumber=document.getElementById("cfgWa").value.trim()||"919699633443";
+      localPin=document.getElementById("cfgPin").value.trim()||"1234"; localStorage.setItem("ymt_pin",localPin);
+      Object.keys(cfg.vehicles).forEach(k=>{ cfg.vehicles[k].base=parseFloat(document.getElementById("b_"+k).value)||0; cfg.vehicles[k].perKm=parseFloat(document.getElementById("k_"+k).value)||0; cfg.vehicles[k].nightHalt=parseFloat(document.getElementById("nh_"+k).value)||0; cfg.vehicles[k].available=document.getElementById("a_"+k).value==="true"; if(k==="taxi") cfg.vehicles[k].advanceAmount=Math.max(0,parseFloat(document.getElementById("adv_taxi").value)||0); });
+      localStorage.setItem("ymt_config",JSON.stringify(cfg)); document.getElementById("advAmt").value=cfg.vehicles.taxi.advanceAmount||0;
+      renderVeh(); updateFare(); showToast("✅ सेटिंग्ज सेव्ह झाल्या!"); speak("नवीन दर, नाईट हॉल्ट आणि टॅक्सी अ‍ॅडव्हान्स सेटिंग्ज सुरक्षित सेव्ह झाल्या आहेत.");
+      if(FB){ const pub=JSON.parse(JSON.stringify(cfg)); delete pub.adminPin; fbReq("ymt_config","PUT",pub).catch(()=>showToast("⚠️ क्लाउड अपडेट अपयशी")); }
+    }
+    function expData(){ const s=JSON.stringify({config:cfg,drivers:drvs,bookings:books}), b=document.getElementById("bakBox"); b.value=s; b.select(); try{document.execCommand("copy");}catch(e){} showToast("📤 बॅकअप कोड कॉपी झाला!"); speak("बॅकअप कोड कॉपी झाला आहे. कृपया सुरक्षित ठिकाणी सेव्ह करा."); }
+    function impData(){
+      try {
+        const p=JSON.parse(document.getElementById("bakBox").value.trim());
+        if(p.config){ cfg=p.config; normCfg(); localStorage.setItem("ymt_config",JSON.stringify(cfg)); if(FB) fbReq("ymt_config","PUT",cfg).catch(()=>{}); }
+        if(p.drivers){ drvs=p.drivers; localStorage.setItem("ymt_drivers",JSON.stringify(drvs)); if(FB) drvs.forEach(d=>fbReq("ymt_drivers/"+d.id,"PUT",d).catch(()=>{})); }
+        if(p.bookings){ books=p.bookings; books.forEach(b=>seenIds.add(b.id)); localStorage.setItem("ymt_bookings",JSON.stringify(books)); if(FB) books.forEach(b=>fbReq("ymt_bookings/"+b.id,"PUT",b).catch(()=>{})); }
+        renderVeh(); updateFare(); loadCfg(); renderDrvs(); renderBooks(); showToast("📥 डेटा रिस्टोअर झाला!"); speak("सर्व डेटा यशस्वीरित्या रिस्टोअर झाला आहे.");
+      } catch(e){ showToast("चुकीचा बॅकअप कोड!"); speak("बॅकअप कोड चुकीचा आहे."); }
+    }
+
+    setDT("tripDate","tripTime"); document.getElementById("advAmt").value=cfg.vehicles.taxi.advanceAmount||500;
+    renderVeh(); updateFare(); fbSyncConfig();
+  </script>
+</body>
+</html>
